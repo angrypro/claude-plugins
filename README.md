@@ -33,7 +33,7 @@ Each plugin's skill is developed elsewhere and copied here per release:
 
 ```bash
 scripts/sync-skill.sh PLUGIN ~/angry/angry-ai/.claude/skills/PLUGIN   # e.g. voice-chat-tts, youtube-transcript
-git add -A && git commit -m "PLUGIN X.Y" && git push
+git add -A && git commit -m "chore(marketplace): sync PLUGIN X.Y.Z" && git push
 ```
 
 `sync-skill.sh` copies the skill, sets the plugin version from the skill's
