@@ -102,6 +102,7 @@
     "code_omitted": " (code block omitted). ",
     "link": " link ",
     "cut": "... response cut short.",
+    "session": "Session {name}.",
     "sound_state": "Processing sound: {state}, volume {vol}",
     "sound_on": "on",
     "sound_off": "OFF",

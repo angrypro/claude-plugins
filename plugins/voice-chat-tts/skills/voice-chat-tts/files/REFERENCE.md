@@ -66,4 +66,8 @@ Subcommands also work in Portuguese and Spanish (`ligar`/`activar`, `parar`/`det
 - Ctrl+D (voice dictation shortcut in VS Code), while speaking or playing the processing sound: clears the queue
   at once and says nothing more of the current answer (until the next message), so dictation needs no Esc first.
 - Sending a new message silences whatever is playing.
+- Several sessions: one queue for all; the answer being played finishes before another session's starts.
+  When an audio of another session plays right after (several sessions in the queue), it starts with
+  "Session <name>" (the name shown by Claude Code: the one the user gave, `/rename`, or the generated title).
+  The first audio, and one after the queue ran dry, go without it.
 - Audio goes to the sound card (`alsa_output.*`), not to virtual devices (e.g. NoMachine's `nx_voice_out`).

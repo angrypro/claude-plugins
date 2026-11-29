@@ -65,6 +65,8 @@ POLL_SECONDS = 0.3            # how often the transcript is read
 FOLLOW_EXPIRE = 10 * 60       # stop following after this long without a signal from the hooks
 TRANSCRIPT_TAIL = 4_000_000   # on the 1st read, only the end of the transcript (bytes)
 ESC_HOLD_SECONDS = 1.0   # holding Esc this long cancels the whole queue
+SESSIONS_DIR = f"{HOME}/.claude/sessions"  # Claude Code: one <pid>.json per open session
+SESSION_NAME_WORDS = 6        # session name spoken in the announcement: at most this many words
 
 
 def log(msg):
@@ -102,6 +104,56 @@ def current_voice():
             return f.read().strip() or i18n.default_voice()
     except OSError:
         return i18n.default_voice()
+
+
+def session_name(session, transcript):
+    """Name of a Claude Code session, as the user sees it.
+
+    1. name the user gave (~/.claude/sessions/<pid>.json with nameSource "user");
+    2. /rename in the transcript ("custom-title"), the last one;
+    3. title Claude Code generated ("ai-title"), the last one;
+    4. name Claude Code derived (sessions/<pid>.json, e.g. "angry-ai-c0").
+    """
+    derived = None
+    try:
+        for fn in os.listdir(SESSIONS_DIR):
+            if not fn.endswith(".json"):
+                continue
+            try:
+                with open(os.path.join(SESSIONS_DIR, fn)) as f:
+                    d = json.load(f)
+            except (OSError, ValueError):
+                continue
+            if d.get("sessionId") == session and d.get("name"):
+                if d.get("nameSource") == "user":
+                    return d["name"]
+                derived = d["name"]
+    except OSError:
+        pass
+    custom = ai = None
+    try:
+        with open(transcript, "rb") as f:
+            for line in f:
+                if b'"custom-title"' not in line and b'"ai-title"' not in line:
+                    continue
+                try:
+                    entry = json.loads(line)
+                except ValueError:
+                    continue
+                if entry.get("type") == "custom-title" and entry.get("customTitle"):
+                    custom = entry["customTitle"]
+                elif entry.get("type") == "ai-title" and entry.get("aiTitle"):
+                    ai = entry["aiTitle"]
+    except (OSError, TypeError):
+        pass
+    return custom or ai or derived
+
+
+def announcement(name):
+    """ "Session <name>." in the user language, with a short name."""
+    words = name.split()
+    name = " ".join(words[:SESSION_NAME_WORDS])
+    return i18n.t("session", name=name)
 
 
 def is_interruption(entry):
@@ -276,6 +328,7 @@ class Speaker:
         self.cur_item = 0            # number of the current audio
         self.skip_item = -1          # audio to be skipped (quick Esc)
         self.followers = {}          # session_id -> Follower
+        self.transcripts = {}        # session_id -> transcript path (for the session name)
         self.flock = threading.Lock()
         self.speaking = False        # synthesizing/playing speech right now
         self.amb = None              # paplay of the "processing" sound
@@ -587,6 +640,8 @@ class Speaker:
         without a transcript.
         """
         with self.flock:
+            if path:
+                self.transcripts[session] = path
             f = self.followers.get(session)
             if f is None or f.turn != turn or f.path != path:
                 f = Follower(session, turn, path)
@@ -656,14 +711,26 @@ class Speaker:
                     self.busy = False
                     self.stop_watcher()
                 continue
+            # Audios of another session right after (queue with several sessions): say
+            # first whose they are. The first audio, or one after the queue ran dry,
+            # goes without it: it is from the session the user is looking at.
+            intro = None
             if self.busy and session != self.cur_session:
                 log(f"session switch: {str(self.cur_session)[:8]} -> {str(session)[:8]}")
+                if session is not None:
+                    name = session_name(session, self.transcripts.get(session))
+                    if name:
+                        intro = announcement(name)
             self.cur_session = session
             self.busy = True
             self.speaking = True
             self.start_watcher()
             try:
-                self.speak(text, spec)
+                gen = self.gen
+                if intro:
+                    self.speak(intro, spec)
+                if gen == self.gen:  # held Esc / Ctrl+D / new message during the intro
+                    self.speak(text, spec)
             finally:
                 self.speaking = False
             self.last_activity = time.time()

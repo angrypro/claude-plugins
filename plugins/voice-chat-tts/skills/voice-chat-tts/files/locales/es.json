@@ -105,6 +105,7 @@
     "code_omitted": " (bloque de código omitido). ",
     "link": " enlace ",
     "cut": "... respuesta cortada.",
+    "session": "Sesión {name}.",
     "sound_state": "Sonido de procesando: {state}, volumen {vol}",
     "sound_on": "activado",
     "sound_off": "DESACTIVADO",

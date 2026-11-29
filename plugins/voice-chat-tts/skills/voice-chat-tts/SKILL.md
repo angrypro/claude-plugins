@@ -4,7 +4,7 @@ description: 'Install, update, repair or uninstall Claude Voice (answers read al
 license: MIT
 metadata:
   author: André Felipe Silveira Avelar
-  version: "1.3.3"
+  version: "1.4"
   repository: "https://github.com/angrypro/claude-plugins"
   issues: "https://github.com/angrypro/claude-plugins/issues"
 ---
