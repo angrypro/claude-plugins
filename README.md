@@ -1,6 +1,6 @@
 # angrypro Claude Code plugins
 
-A [Claude Code](https://code.claude.com) plugin marketplace by André Avelar.
+A [Claude Code](https://code.claude.com) plugin marketplace by André Felipe Silveira Avelar.
 
 ## Install
 

@@ -3,8 +3,8 @@ name: youtube-transcript
 description: 'Get what was said in a YouTube video as clean, organized text (from its captions, locally with yt-dlp: no account, no API key); subtitle files with timestamps only on request. Use whenever what is said in a YouTube video matters: a pasted YouTube link with a request to transcribe, summarize, quote, translate, fact-check or take notes, in any language ("transcreve esse vídeo", "resume este vídeo do YouTube", "o que ele fala nesse vídeo", "gera a legenda .srt", "transcribe this video"), even if the word transcript is not used. Depends on Python 3 and yt-dlp; the first time it runs without yt-dlp it asks the user for permission to install it in their home (pipx, uv or a private venv, no sudo).'
 license: MIT
 metadata:
-  author: André Avelar
-  version: "1.0"
+  author: André Felipe Silveira Avelar
+  version: "1.0.1"
   repository: "https://github.com/angrypro/claude-plugins"
   issues: "https://github.com/angrypro/claude-plugins/issues"
 ---
@@ -114,5 +114,5 @@ transcript" and copy the text.
 
 ## Author and feedback
 
-André Avelar (https://github.com/angrypro/claude-plugins). Bugs, questions and change requests: open an issue at
+André Felipe Silveira Avelar (https://github.com/angrypro/claude-plugins). Bugs, questions and change requests: open an issue at
 https://github.com/angrypro/claude-plugins/issues.

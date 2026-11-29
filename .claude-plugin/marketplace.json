@@ -1,11 +1,11 @@
 {
   "name": "angrypro-plugins",
   "owner": {
-    "name": "André Avelar",
+    "name": "André Felipe Silveira Avelar",
     "url": "https://github.com/angrypro"
   },
   "metadata": {
-    "description": "Claude Code plugins by André Avelar."
+    "description": "Claude Code plugins by André Felipe Silveira Avelar."
   },
   "plugins": [
     {

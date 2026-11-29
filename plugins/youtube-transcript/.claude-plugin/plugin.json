@@ -1,9 +1,9 @@
 {
   "name": "youtube-transcript",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Turns what is said in a YouTube video into clean, organized text from its captions, locally with yt-dlp (no account, no API key); subtitles on request. Depends on Python 3 and yt-dlp: on first use it asks permission to install yt-dlp in your home (pipx, uv or a private venv, no sudo).",
   "author": {
-    "name": "André Avelar",
+    "name": "André Felipe Silveira Avelar",
     "url": "https://github.com/angrypro"
   },
   "license": "MIT",

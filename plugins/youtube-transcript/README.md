@@ -61,6 +61,6 @@ plugin does not do.
 
 ## Author and feedback
 
-André Avelar — version 1.0.0. License: MIT (see `skills/youtube-transcript/LICENSE`).
+André Felipe Silveira Avelar — version 1.0.1. License: MIT (see `skills/youtube-transcript/LICENSE`).
 
 Bugs, questions or change requests: [open an issue](https://github.com/angrypro/claude-plugins/issues).
