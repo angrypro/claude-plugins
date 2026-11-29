@@ -129,15 +129,23 @@ def tell_session(before, me=None):
 def main():
     args = sys.argv[1:]
     if args[:1] == ["--stop"]:
-        before = daemon_status()
-        send({"cmd": "stop", "reason": "new message"}, start=False)
-        if not sys.stdin.isatty() and not os.path.exists(OFF_FLAG):
+        data = None
+        if not sys.stdin.isatty():
             try:
                 data = json.load(sys.stdin)
             except ValueError:
-                return
-            hook(data)  # UserPromptSubmit: start following right away
-            tell_session(before, data.get("session_id"))
+                data = None
+        session = data.get("session_id") if isinstance(data, dict) else None
+        before = daemon_status()
+        if session:
+            # UserPromptSubmit: a new message silences only its own session; audios
+            # of other sessions (playing or queued) go on
+            send({"cmd": "stop", "reason": "new message", "session": session}, start=False)
+        else:  # claude-voice stop / off: everything
+            send({"cmd": "stop", "reason": "command"}, start=False)
+        if session and not os.path.exists(OFF_FLAG):
+            hook(data)  # start following the new answer right away
+            tell_session(before, session)
         return
     if args[:1] == ["--skip"]:
         send({"cmd": "skip"}, start=False)

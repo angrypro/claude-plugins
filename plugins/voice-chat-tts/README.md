@@ -10,7 +10,8 @@ and has nothing to say, a soft "processing" tune plays and fades out before spee
   in the three languages (`on`, `ligar`, `activar`...)
 - Esc skips the current audio (hold it to silence everything); Ctrl+D (VS Code voice
   dictation) silences it at once
-- Several sessions share one queue; when another session's answer plays right after,
+- Several sessions share one queue; a new message silences only its own session, and
+  when another session's answer plays right after,
   it starts with "Session <name>"
 - Rotating processing tunes, volume and on/off configurable (`claude-voice sound`)
 - Small context cost: about 160 tokens per session
@@ -64,6 +65,6 @@ Or just ask Claude ("turn off the voice", "speak faster", "desliga a musiquinha"
 
 ## Author and feedback
 
-André Felipe Silveira Avelar — version 1.4.0. License: MIT (see `skills/voice-chat-tts/LICENSE`).
+André Felipe Silveira Avelar — version 1.5.0. License: MIT (see `skills/voice-chat-tts/LICENSE`).
 
 Bugs, questions or change requests: [open an issue](https://github.com/angrypro/claude-plugins/issues).

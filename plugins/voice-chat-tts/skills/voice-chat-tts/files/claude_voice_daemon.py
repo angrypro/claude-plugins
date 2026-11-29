@@ -3,6 +3,7 @@
 Listens on a Unix socket (~/.cache/claude-voice.sock), one JSON message per connection:
   {"cmd": "say", "text": "...", "voice": "pm_alex cut=12 ..."}  -> goes into the queue
   {"cmd": "stop"}                                                -> clears the queue and goes silent
+  {"cmd": "stop", "session": "..."}                              -> new message: silences only that session
   {"cmd": "skip"}                                                -> skips only the current audio
   {"cmd": "status"}                                              -> replies with the state
   {"cmd": "quit"}                                                -> shuts the process down
@@ -270,6 +271,13 @@ class SessionQueue:
                 idx = next((i for i, it in enumerate(self.items) if it[0] == prefer), 0)
             return self.items.pop(idx)
 
+    def remove_session(self, session):
+        """Drop the queued audios of one session; returns how many."""
+        with self.cond:
+            before = len(self.items)
+            self.items = [it for it in self.items if it[0] != session]
+            return before - len(self.items)
+
     def get_nowait(self):
         with self.cond:
             if not self.items:
@@ -329,6 +337,7 @@ class Speaker:
         self.skip_item = -1          # audio to be skipped (quick Esc)
         self.followers = {}          # session_id -> Follower
         self.transcripts = {}        # session_id -> transcript path (for the session name)
+        self.cuts = {}               # session_id -> times stopped by a new message
         self.flock = threading.Lock()
         self.speaking = False        # synthesizing/playing speech right now
         self.amb = None              # paplay of the "processing" sound
@@ -374,6 +383,23 @@ class Speaker:
             if self.player and self.player.poll() is None:
                 self.player.kill()
         log(f"stopped ({reason})")
+
+    def stop_session(self, session, reason):
+        """New message in a session: silence only that session.
+
+        Its queued audios are dropped and, if the audio playing is its own, it is
+        cut. Audios of other sessions (playing or queued) go on.
+        """
+        with self.lock:
+            self.cuts[session] = self.cuts.get(session, 0) + 1
+            n = self.q.remove_session(session)
+            cut = self.speaking and self.cur_session == session
+            if cut:
+                self.skip_item = self.cur_item
+                if self.player and self.player.poll() is None:
+                    self.player.kill()
+        log(f"stopped session {str(session)[:8]} ({reason}): {n} queued"
+            + (", current audio cut" if cut else ""))
 
     def skip_current(self):
         """Skip only the audio that is playing; the queue goes on."""
@@ -726,10 +752,11 @@ class Speaker:
             self.speaking = True
             self.start_watcher()
             try:
-                gen = self.gen
+                gen, cuts = self.gen, self.cuts.get(session, 0)
                 if intro:
                     self.speak(intro, spec)
-                if gen == self.gen:  # held Esc / Ctrl+D / new message during the intro
+                # held Esc / Ctrl+D / new message in this session during the intro
+                if gen == self.gen and cuts == self.cuts.get(session, 0):
                     self.speak(text, spec)
             finally:
                 self.speaking = False
@@ -757,6 +784,8 @@ def handle(conn, sp):
         elif cmd == "end":
             sp.end(msg.get("session"), msg.get("turn"), msg.get("transcript") or "",
                    msg.get("last"))
+        elif cmd == "stop" and msg.get("session"):
+            sp.stop_session(msg["session"], msg.get("reason", "command"))
         elif cmd == "stop":
             sp.stop(msg.get("reason", "command"))
         elif cmd == "skip":
