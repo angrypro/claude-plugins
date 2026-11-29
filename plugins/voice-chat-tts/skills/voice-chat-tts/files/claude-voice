@@ -1,0 +1,127 @@
+#!/usr/bin/env python3
+"""claude-voice (also claude-voz, claude-audio): control Claude Voice, the reading of
+Claude Code answers out loud (Kokoro, local). Commands work in English,
+Portuguese and Spanish; messages follow the user language (claude-voice lang).
+Run with "help" for the list of commands.
+"""
+import os
+import subprocess
+import sys
+
+HOME = os.path.expanduser("~")
+KOKORO = f"{HOME}/.local/share/claude-voice"
+HOOK = f"{HOME}/.claude/hooks/claude-voice-hook.py"
+OFF = f"{HOME}/.claude/claude-voice-off"
+CONFIG = f"{HOME}/.claude/claude-voice-config"
+LOG = f"{HOME}/.claude/hooks/claude-voice.log"
+
+sys.path.insert(0, KOKORO)
+import claude_voice_i18n as i18n  # noqa: E402
+
+CMD = os.path.basename(sys.argv[0])
+
+
+def hook(*args, stdin=subprocess.DEVNULL):
+    return subprocess.run(["python3", HOOK, *args], stdin=stdin,
+                          capture_output=True, text=True).stdout.strip()
+
+
+def sounds(*args):
+    return subprocess.call([f"{KOKORO}/venv/bin/python", f"{KOKORO}/claude_voice_sounds.py", *args],
+                           env={**os.environ, "CLAUDE_VOICE_CMD": CMD})
+
+
+def voice():
+    try:
+        with open(CONFIG) as f:
+            spec = f.read().strip()
+    except OSError:
+        spec = ""
+    return spec or None
+
+
+def show_voice():
+    spec = voice()
+    if spec:
+        print(i18n.t("voice_line", v=spec))
+        if not i18n.voice_matches_lang(spec):
+            lang = i18n.LANGS[i18n.lang()]
+            print(i18n.t("voice_other_lang", v=spec.split()[0], name=lang["name"], cmd=CMD))
+    else:
+        print(i18n.t("voice_line", v=i18n.default_voice()) + i18n.t("voice_default"))
+
+
+def main():
+    args = sys.argv[1:]
+    cmd = i18n.canon(args[0]) if args else "status"
+    rest = args[1:]
+
+    if cmd == "on":
+        if os.path.exists(OFF):
+            os.remove(OFF)
+        print(i18n.t("on"))
+    elif cmd == "off":
+        open(OFF, "w").close()
+        hook("--stop")
+        print(i18n.t("off"))
+    elif cmd == "status":
+        print(i18n.t("state_off" if os.path.exists(OFF) else "state_on"))
+        lang = i18n.lang()
+        print(i18n.t("lang_line", name=i18n.LANGS[lang]["name"], code=lang))
+        show_voice()
+        sys.stdout.flush()
+        sounds("config")
+        print(i18n.t("daemon_line", s=hook("--status") or i18n.t("daemon_down")))
+    elif cmd == "stop":
+        hook("--stop")
+    elif cmd == "skip":
+        hook("--skip")
+    elif cmd == "say":
+        hook("--say", " ".join(rest))
+    elif cmd == "voice":
+        if rest and i18n.canon(rest[0], i18n.SUBWORDS) == "default":
+            if os.path.exists(CONFIG):
+                os.remove(CONFIG)
+        elif rest:
+            with open(CONFIG, "w") as f:
+                f.write(" ".join(rest) + "\n")
+        show_voice()
+    elif cmd == "speed":
+        if not rest:
+            sys.exit(i18n.t("speed_usage", cmd=CMD))
+        tokens = [t for t in (voice() or i18n.default_voice()).split()
+                  if not t.startswith("speed=")]
+        with open(CONFIG, "w") as f:
+            f.write(" ".join(tokens + [f"speed={rest[0]}"]) + "\n")
+        show_voice()
+    elif cmd == "voices":
+        os.execvp("claude-voices", ["claude-voices", *rest])
+    elif cmd == "lang":
+        if rest:
+            code = i18n.LANG_ALIASES.get(rest[0].lower())
+            if not code:
+                sys.exit(i18n.t("lang_unknown", x=rest[0]))
+            i18n.set_lang(code)
+        lang = i18n.lang()
+        print(i18n.t("lang_line", name=i18n.LANGS[lang]["name"], code=lang))
+        show_voice()
+    elif cmd == "sound":
+        sys.exit(sounds("config", *rest))
+    elif cmd == "sounds":
+        sys.exit(sounds(*rest))
+    elif cmd == "log":
+        n = rest[0] if rest else "20"
+        subprocess.call(["tail", "-n", n, LOG])
+    elif cmd == "quit":
+        hook("--quit")
+        print(i18n.t("quit"))
+    elif cmd == "help":
+        print(i18n.help_text(CMD))
+    else:
+        print(i18n.t("unknown_cmd", x=args[0]), file=sys.stderr)
+        print(i18n.help_text(CMD), file=sys.stderr)
+        sys.exit(1)
+
+
+if __name__ == "__main__":
+    main()

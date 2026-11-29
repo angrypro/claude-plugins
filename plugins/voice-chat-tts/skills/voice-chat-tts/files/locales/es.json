@@ -1,0 +1,155 @@
+{
+  "language": {
+    "code": "es",
+    "name": "Español",
+    "kokoro": "es",
+    "default_voice": "ef_dora",
+    "voice_prefixes": "e",
+    "aliases": [
+      "es",
+      "espanhol",
+      "espanol",
+      "español",
+      "spanish"
+    ]
+  },
+  "commands": {
+    "on": [
+      "activar",
+      "activa",
+      "encender"
+    ],
+    "off": [
+      "desactivar",
+      "desactiva",
+      "apagar"
+    ],
+    "status": [
+      "estado"
+    ],
+    "stop": [
+      "detener",
+      "callar"
+    ],
+    "skip": [
+      "saltar",
+      "salta"
+    ],
+    "say": [
+      "decir",
+      "di"
+    ],
+    "voice": [
+      "voz"
+    ],
+    "speed": [
+      "velocidad"
+    ],
+    "voices": [
+      "voces"
+    ],
+    "lang": [
+      "idioma"
+    ],
+    "sound": [
+      "sonido"
+    ],
+    "sounds": [
+      "sonidos"
+    ],
+    "log": [
+      "registro"
+    ],
+    "quit": [
+      "salir"
+    ],
+    "help": [
+      "ayuda"
+    ]
+  },
+  "subcommands": {
+    "add": [
+      "agregar",
+      "agrega",
+      "añadir"
+    ],
+    "remove": [
+      "quitar",
+      "quita",
+      "eliminar"
+    ],
+    "vol": [
+      "volumen"
+    ],
+    "default": [
+      "predeterminado",
+      "predeterminada"
+    ]
+  },
+  "messages": {
+    "on": "Voz activada.",
+    "off": "Voz desactivada.",
+    "state_on": "Estado: ACTIVADA",
+    "state_off": "Estado: DESACTIVADA",
+    "voice_line": "Voz: {v}",
+    "voice_default": " (predeterminada del idioma)",
+    "lang_line": "Idioma: {name} ({code})",
+    "daemon_line": "Proceso en segundo plano: {s}",
+    "daemon_down": "no está en ejecución",
+    "quit": "Proceso en segundo plano detenido (vuelve solo en la próxima voz).",
+    "speed_usage": "Uso: {cmd} velocidad 1.3",
+    "lang_unknown": "Idioma desconocido: {x} (use en, pt o es)",
+    "voice_other_lang": "Atención: la voz ({v}) no es del idioma {name}. Para usar la predeterminada: {cmd} voz predeterminado",
+    "unknown_cmd": "Comando desconocido: {x}",
+    "installed": "Voz instalada.",
+    "code_omitted": " (bloque de código omitido). ",
+    "link": " enlace ",
+    "cut": "... respuesta cortada.",
+    "sound_state": "Sonido de procesando: {state}, volumen {vol}",
+    "sound_on": "activado",
+    "sound_off": "DESACTIVADO",
+    "sound_active": "Activos (cambian en cada vuelta): {names}",
+    "sound_unknown": "Sonido desconocido: {x} ({cmd} sonidos -l)",
+    "sound_usage": "Uso: {cmd} sonido {sub} NOMBRE",
+    "sound_empty": "La lista quedaría vacía; para desactivar use: {cmd} sonido off",
+    "groups": "grupos",
+    "option": "Opción {i}: {name}.",
+    "voice_n": "Voz {i}, {name}. ",
+    "voice_unknown": "voz desconocida: {x} (use -l para listar)",
+    "sample": "¡Hola! Terminé de revisar el código. Encontré tres problemas en el archivo de configuración y ya corregí dos. El tercero necesita tu decisión: ¿actualizo la versión de la biblioteca ahora?"
+  },
+  "help": [
+    "Uso: {cmd} COMANDO        (mismo programa: claude-voice, claude-voz, claude-audio)",
+    "",
+    "  on | off             activa / desactiva la lectura de las respuestas",
+    "  status               estado, voz, idioma, sonido de procesando y proceso en segundo plano",
+    "  detener              calla y vacía la cola        (igual que mantener Esc 1 s o Ctrl+D)",
+    "  saltar               salta solo el audio actual   (igual que un toque de Esc)",
+    "  decir \"texto\"        dice un texto cualquiera",
+    "  voz                  muestra la voz;  voz \"CONFIG\" la cambia, ej.:",
+    "                       {cmd} voz \"ef_dora:0.7+em_alex:0.3 cut=6 speed=1.2\"",
+    "  voz predeterminado   vuelve a la voz predeterminada del idioma",
+    "  velocidad X          cambia solo la velocidad, ej.: {cmd} velocidad 1.2",
+    "  voces [NOMBRES]      compara voces del idioma (claude-voices -l las lista)",
+    "  idioma [en|pt|es]    muestra / cambia el idioma (voz, voz predeterminada y mensajes)",
+    "  sonido               muestra el sonido de procesando (suena bajito mientras Claude trabaja)",
+    "  sonido on | off      lo activa / desactiva (la lista se mantiene)",
+    "  sonido NOMBRES [vol=X]  define la lista activa, ej.: {cmd} sonido tune,duet,trio (\"tunes\" = todas)",
+    "  sonido add NOMBRE    activa uno más             sonido remove NOMBRE   desactiva uno",
+    "  sonido vol X         cambia el volumen (predeterminado 0.035)",
+    "  sonido predeterminado  vuelve al predeterminado (todas las melodías, volumen 0.035)",
+    "  sonidos [NOMBRES]    reproduce los sonidos para comparar (sonidos -l lista nombres y grupos)",
+    "  log [N]              últimas N líneas del registro (predeterminado 20)",
+    "  salir                detiene el proceso en segundo plano (vuelve solo en la próxima voz)",
+    "",
+    "Los comandos también funcionan en inglés y portugués (on/ligar, stop/parar, sound/som...)."
+  ],
+  "voices": {
+    "dora": "ef_dora",
+    "alex": "em_alex",
+    "santa": "em_santa",
+    "alex-dora": "em_alex:0.7+ef_dora:0.3",
+    "dora-clean": "ef_dora cut=8 gate=15",
+    "alex-clean-strong": "em_alex cut=12 fc=4000 gate=20"
+  }
+}

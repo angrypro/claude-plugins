@@ -1,0 +1,155 @@
+{
+  "language": {
+    "code": "pt",
+    "name": "Português",
+    "kokoro": "pt-br",
+    "default_voice": "pf_dora",
+    "voice_prefixes": "p",
+    "aliases": [
+      "portugues",
+      "portuguese",
+      "português",
+      "pt",
+      "pt-br"
+    ]
+  },
+  "commands": {
+    "on": [
+      "ligar",
+      "liga"
+    ],
+    "off": [
+      "desligar",
+      "desliga"
+    ],
+    "status": [
+      "estado"
+    ],
+    "stop": [
+      "parar",
+      "para"
+    ],
+    "skip": [
+      "pular",
+      "pula"
+    ],
+    "say": [
+      "dizer",
+      "diz"
+    ],
+    "voice": [
+      "voz"
+    ],
+    "speed": [
+      "velocidade"
+    ],
+    "voices": [
+      "vozes"
+    ],
+    "lang": [
+      "idioma",
+      "lingua",
+      "língua"
+    ],
+    "sound": [
+      "som"
+    ],
+    "sounds": [
+      "sons"
+    ],
+    "log": [
+      "registro"
+    ],
+    "quit": [
+      "encerrar",
+      "sair"
+    ],
+    "help": [
+      "ajuda"
+    ]
+  },
+  "subcommands": {
+    "add": [
+      "adicionar",
+      "adiciona"
+    ],
+    "remove": [
+      "remover",
+      "remova"
+    ],
+    "vol": [
+      "volume"
+    ],
+    "default": [
+      "padrao",
+      "padrão"
+    ]
+  },
+  "messages": {
+    "on": "Voz ligada.",
+    "off": "Voz desligada.",
+    "state_on": "Estado: LIGADA",
+    "state_off": "Estado: DESLIGADA",
+    "voice_line": "Voz: {v}",
+    "voice_default": " (padrão do idioma)",
+    "lang_line": "Idioma: {name} ({code})",
+    "daemon_line": "Processo de fundo: {s}",
+    "daemon_down": "não está rodando",
+    "quit": "Processo de fundo encerrado (volta sozinho na próxima fala).",
+    "speed_usage": "Uso: {cmd} velocidade 1.3",
+    "lang_unknown": "Idioma desconhecido: {x} (use en, pt ou es)",
+    "voice_other_lang": "Atenção: a voz ({v}) não é do idioma {name}. Para usar a padrão: {cmd} voz padrao",
+    "unknown_cmd": "Comando desconhecido: {x}",
+    "installed": "Voz instalada.",
+    "code_omitted": " (bloco de código omitido). ",
+    "link": " link ",
+    "cut": "... resposta cortada.",
+    "sound_state": "Som de processando: {state}, volume {vol}",
+    "sound_on": "ligado",
+    "sound_off": "DESLIGADO",
+    "sound_active": "Ativos (trocam a cada volta): {names}",
+    "sound_unknown": "Som desconhecido: {x} ({cmd} sons -l)",
+    "sound_usage": "Uso: {cmd} som {sub} NOME",
+    "sound_empty": "A lista ficaria vazia; para desligar use: {cmd} som off",
+    "groups": "grupos",
+    "option": "Opção {i}: {name}.",
+    "voice_n": "Voz {i}, {name}. ",
+    "voice_unknown": "voz desconhecida: {x} (use -l para listar)",
+    "sample": "Olá! Terminei a análise do código. Encontrei três problemas no arquivo de configuração e já corrigi dois deles. O terceiro precisa da sua decisão: quer que eu atualize a versão da biblioteca agora?"
+  },
+  "help": [
+    "Uso: {cmd} COMANDO        (mesmo programa: claude-voice, claude-voz, claude-audio)",
+    "",
+    "  on | off             liga / desliga a leitura das respostas",
+    "  status               estado, voz, idioma, som de processando e processo de fundo",
+    "  parar                cala e limpa a fila         (igual a segurar Esc 1 s ou Ctrl+D)",
+    "  pular                pula só o áudio atual       (igual a um toque no Esc)",
+    "  dizer \"texto\"        fala um texto qualquer",
+    "  voz                  mostra a voz;  voz \"CONFIG\" troca, ex.:",
+    "                       {cmd} voz \"pm_alex:0.8+pf_dora:0.2 cut=12 speed=1.3\"",
+    "  voz padrao           volta à voz padrão do idioma",
+    "  velocidade X         muda só a velocidade, ex.: {cmd} velocidade 1.2",
+    "  vozes [NOMES]        compara vozes do idioma (claude-voices -l lista)",
+    "  idioma [en|pt|es]    mostra / troca o idioma (fala, voz padrão e mensagens)",
+    "  som                  mostra o som de processando (toca baixinho enquanto o Claude trabalha)",
+    "  som on | off         liga / desliga (a lista é mantida)",
+    "  som NOMES [vol=X]    define a lista ativa, ex.: {cmd} som tune,duet,trio (\"tunes\" = todas)",
+    "  som add NOME         ativa mais um som          som remove NOME   desativa um",
+    "  som vol X            muda o volume (padrão 0.035)",
+    "  som padrao           volta ao padrão (todas as musiquinhas, volume 0.035)",
+    "  sons [NOMES]         toca os sons para comparar (sons -l lista nomes e grupos)",
+    "  log [N]              últimas N linhas do registro (padrão 20)",
+    "  encerrar             encerra o processo de fundo (volta sozinho na próxima fala)",
+    "",
+    "Os comandos também valem em inglês e espanhol (on/activar, stop/detener, sound/sonido...)."
+  ],
+  "voices": {
+    "dora": "pf_dora",
+    "alex": "pm_alex",
+    "santa": "pm_santa",
+    "alex-dora": "pm_alex:0.7+pf_dora:0.3",
+    "alex-clean": "pm_alex cut=8 gate=15",
+    "alex-clean-strong": "pm_alex cut=12 fc=4000 gate=20",
+    "alex-dora-fast": "pm_alex:0.8+pf_dora:0.2 cut=12 fc=4000 gate=20 speed=1.3"
+  }
+}

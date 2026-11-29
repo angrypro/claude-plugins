@@ -1,0 +1,81 @@
+#!/usr/bin/env python3
+"""Compare Kokoro voices (local) in the user language (claude-voice lang).
+
+  claude-voices                    play the sample sentence in every voice of the language
+  claude-voices VOICE [VOICE...]   play only these (preset names or Kokoro specs)
+  claude-voices -t "text" [VOICE]  use another text
+  claude-voices -l                 list the voices
+
+To keep one: claude-voice voice "SPEC". Ctrl+C skips to the end.
+"""
+import os
+import subprocess
+import sys
+
+HOME = os.path.expanduser("~")
+KOKORO_DIR = f"{HOME}/.local/share/claude-voice"
+sys.path.insert(0, KOKORO_DIR)
+import claude_voice_i18n as i18n  # noqa: E402
+
+# Voice presets per language come from locales/<lang>.json ("voices").
+RATE = 24000
+
+
+def sink():
+    out = subprocess.run(["pactl", "list", "short", "sinks"],
+                         capture_output=True, text=True).stdout
+    for line in out.splitlines():
+        parts = line.split("\t")
+        if len(parts) > 1 and parts[1].startswith("alsa_output."):
+            return parts[1]
+    return None
+
+
+def say(spec, text):
+    play = ["paplay", "--raw", f"--rate={RATE}", "--channels=1",
+            "--format=s16le", "--client-name=claude-voices"]
+    s = sink()
+    if s:
+        play += ["-d", s]
+    synth = subprocess.Popen([f"{KOKORO_DIR}/venv/bin/python", f"{KOKORO_DIR}/claude_voice_say.py", spec],
+                             stdin=subprocess.PIPE, stdout=subprocess.PIPE,
+                             stderr=subprocess.DEVNULL)
+    player = subprocess.Popen(play, stdin=synth.stdout)
+    synth.stdout.close()
+    synth.stdin.write(text.encode() + b"\n")
+    synth.stdin.close()
+    try:
+        player.wait()
+    finally:
+        synth.kill()
+        player.kill()
+
+
+def main():
+    voices = i18n.voices()
+    args = sys.argv[1:]
+    if "-l" in args:
+        for n, spec in voices.items():
+            print(f"{n:20} {spec}")
+        return
+    text = None
+    if "-t" in args:
+        i = args.index("-t")
+        text = args[i + 1]
+        del args[i:i + 2]
+    names = args or list(voices)
+    for n in names:  # a preset name or a raw Kokoro spec (e.g. "af_sky speed=1.1")
+        if n not in voices and "_" not in n:
+            sys.exit(i18n.t("voice_unknown", x=n))
+    try:
+        for i, n in enumerate(names, 1):
+            spec = voices.get(n, n)
+            print(f"[{i}/{len(names)}] {n} ({spec})", flush=True)
+            intro = i18n.t("voice_n", i=i, name=n.replace("-", " ")) if text is None else ""
+            say(spec, intro + (text or i18n.t("sample")))
+    except KeyboardInterrupt:
+        print()
+
+
+if __name__ == "__main__":
+    main()

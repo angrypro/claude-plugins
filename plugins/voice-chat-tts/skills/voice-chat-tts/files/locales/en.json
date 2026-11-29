@@ -1,0 +1,158 @@
+{
+  "language": {
+    "code": "en",
+    "name": "English",
+    "kokoro": "en-us",
+    "default_voice": "af_heart",
+    "voice_prefixes": "ab",
+    "aliases": [
+      "en",
+      "en-us",
+      "english",
+      "ingles",
+      "inglés",
+      "inglês"
+    ]
+  },
+  "commands": {
+    "on": [
+      "on",
+      "enable"
+    ],
+    "off": [
+      "off",
+      "disable"
+    ],
+    "status": [
+      "status"
+    ],
+    "stop": [
+      "stop"
+    ],
+    "skip": [
+      "skip"
+    ],
+    "say": [
+      "say"
+    ],
+    "voice": [
+      "voice"
+    ],
+    "speed": [
+      "speed"
+    ],
+    "voices": [
+      "voices"
+    ],
+    "lang": [
+      "lang",
+      "language"
+    ],
+    "sound": [
+      "sound"
+    ],
+    "sounds": [
+      "sounds"
+    ],
+    "log": [
+      "log"
+    ],
+    "quit": [
+      "quit",
+      "exit"
+    ],
+    "help": [
+      "help",
+      "-h",
+      "--help"
+    ]
+  },
+  "subcommands": {
+    "add": [
+      "add"
+    ],
+    "remove": [
+      "remove",
+      "rm"
+    ],
+    "vol": [
+      "vol",
+      "volume"
+    ],
+    "default": [
+      "default"
+    ]
+  },
+  "messages": {
+    "on": "Voice on.",
+    "off": "Voice off.",
+    "state_on": "State: ON",
+    "state_off": "State: OFF",
+    "voice_line": "Voice: {v}",
+    "voice_default": " (default for the language)",
+    "lang_line": "Language: {name} ({code})",
+    "daemon_line": "Background process: {s}",
+    "daemon_down": "not running",
+    "quit": "Background process stopped (it restarts on the next speech).",
+    "speed_usage": "Usage: {cmd} speed 1.3",
+    "lang_unknown": "Unknown language: {x} (use en, pt or es)",
+    "voice_other_lang": "Note: the voice ({v}) is not an {name} voice. To use the default one: {cmd} voice default",
+    "unknown_cmd": "Unknown command: {x}",
+    "installed": "Voice installed.",
+    "code_omitted": " (code block omitted). ",
+    "link": " link ",
+    "cut": "... response cut short.",
+    "sound_state": "Processing sound: {state}, volume {vol}",
+    "sound_on": "on",
+    "sound_off": "OFF",
+    "sound_active": "Active (rotate every loop): {names}",
+    "sound_unknown": "Unknown sound: {x} ({cmd} sounds -l)",
+    "sound_usage": "Usage: {cmd} sound {sub} NAME",
+    "sound_empty": "The list would be empty; to turn it off use: {cmd} sound off",
+    "groups": "groups",
+    "option": "Option {i}: {name}.",
+    "voice_n": "Voice {i}, {name}. ",
+    "voice_unknown": "unknown voice: {x} (use -l to list)",
+    "sample": "Hi! I finished reviewing the code. I found three problems in the config file and already fixed two of them. The third one needs your decision: should I update the library version now?"
+  },
+  "help": [
+    "Usage: {cmd} COMMAND        (same program: claude-voice, claude-voz, claude-audio)",
+    "",
+    "  on | off             turn reading of Claude's answers on / off",
+    "  status               state, voice, language, processing sound and background process",
+    "  stop                 silence and clear the queue   (same as holding Esc 1 s, or Ctrl+D)",
+    "  skip                 skip the current audio only   (same as a quick Esc)",
+    "  say \"text\"           speak any text",
+    "  voice                show the voice;  voice \"SPEC\" to change it, e.g.",
+    "                       {cmd} voice \"af_heart:0.7+af_bella:0.3 cut=6 speed=1.2\"",
+    "  voice default        back to the default voice of the language",
+    "  speed X              change only the speed, e.g. {cmd} speed 1.2",
+    "  voices [NAMES]       compare voices of the language (claude-voices -l lists them)",
+    "  lang [en|pt|es]      show / change the language (speech, default voice, messages)",
+    "  sound                show the processing sound (plays softly while Claude works)",
+    "  sound on | off       turn it on / off (the list is kept)",
+    "  sound NAMES [vol=X]  set the active list, e.g. {cmd} sound tune,duet,trio (\"tunes\" = all tunes)",
+    "  sound add NAME       activate one more      sound remove NAME   deactivate one",
+    "  sound vol X          change the volume (default 0.035)",
+    "  sound default        back to the default (all tunes, volume 0.035)",
+    "  sounds [NAMES]       play sounds to compare (sounds -l lists names and groups)",
+    "  log [N]              last N lines of the log (default 20)",
+    "  quit                 stop the background process (it restarts on the next speech)",
+    "",
+    "Commands also work in Portuguese and Spanish (ligar/activar, parar/detener, som/sonido...)."
+  ],
+  "voices": {
+    "heart": "af_heart",
+    "bella": "af_bella",
+    "nicole": "af_nicole",
+    "sarah": "af_sarah",
+    "michael": "am_michael",
+    "fenrir": "am_fenrir",
+    "puck": "am_puck",
+    "emma-uk": "bf_emma",
+    "george-uk": "bm_george",
+    "heart-bella": "af_heart:0.6+af_bella:0.4",
+    "michael-clean": "am_michael cut=6 gate=15",
+    "heart-fast": "af_heart speed=1.2"
+  }
+}
