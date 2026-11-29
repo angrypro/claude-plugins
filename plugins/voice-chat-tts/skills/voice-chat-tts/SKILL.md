@@ -1,9 +1,12 @@
 ---
 name: voice-chat-tts
 description: 'Install, update, check, repair, configure or uninstall Claude Voice: Claude Code answers read aloud with local Kokoro TTS (English, Portuguese, Spanish) plus soft processing music. The Voice code lives here: changes to its behaviour are made in this skill and applied with its installer. Use for requests like "install the voice", "update the voice", "the voice is not working", "instale a voz", "atualiza a voz", "instala la voz", or when the claude-voice command is missing. Not for turning it on/off or changing voice, speed, language or sound where it is installed: that is the claude-voice command.'
+license: MIT
 metadata:
   author: André Avelar
-  version: "1.3"
+  version: "1.3.1"
+  repository: "https://github.com/angrypro/claude-plugins"
+  issues: "https://github.com/angrypro/claude-plugins/issues"
 ---
 
 # Claude Voice
@@ -158,3 +161,8 @@ installing overwrites the home copy without backup.
 In the user's language: what was installed or was already right, the language set,
 what is missing (prerequisites, PATH) and that it applies to the next sessions. The
 details of each file are in the script output; do not repeat the whole list.
+
+## Author and feedback
+
+André Avelar (https://github.com/angrypro/claude-plugins). Bugs, questions and change requests: open an issue at
+https://github.com/angrypro/claude-plugins/issues.

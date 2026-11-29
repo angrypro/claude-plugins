@@ -60,6 +60,8 @@ claude-voice help
 
 Or just ask Claude ("turn off the voice", "speak faster", "desliga a musiquinha").
 
-## Author
+## Author and feedback
 
-André Avelar — version 1.3
+André Avelar — version 1.3.1. License: MIT (see `skills/voice-chat-tts/LICENSE`).
+
+Bugs, questions or change requests: [open an issue](https://github.com/angrypro/claude-plugins/issues).

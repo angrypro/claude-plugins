@@ -38,3 +38,11 @@ git add -A && git commit -m "voice-chat-tts X.Y" && git push
 `sync-skill.sh` copies the skill, sets the plugin version from the skill's
 `metadata.version` and validates the plugin in strict mode. Users only receive an
 update when that version changes.
+
+## Feedback
+
+Bugs, questions or requests for any plugin: [open an issue](https://github.com/angrypro/claude-plugins/issues).
+
+## License
+
+MIT. Copyright (c) 2026 André Felipe Silveira Avelar. See [LICENSE](LICENSE).
