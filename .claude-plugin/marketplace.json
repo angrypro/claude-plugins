@@ -13,7 +13,28 @@
       "source": "./plugins/voice-chat-tts",
       "description": "Reads Claude Code answers out loud with local Kokoro TTS (English, Portuguese, Spanish), with soft processing music while Claude works.",
       "category": "productivity",
-      "keywords": ["voice", "tts", "text-to-speech", "audio", "kokoro", "accessibility"]
+      "keywords": [
+        "voice",
+        "tts",
+        "text-to-speech",
+        "audio",
+        "kokoro",
+        "accessibility"
+      ]
+    },
+    {
+      "name": "youtube-transcript",
+      "source": "./plugins/youtube-transcript",
+      "description": "Turns what is said in a YouTube video into clean, organized text from its captions, locally with yt-dlp (no account, no API key); subtitles on request. Depends on Python 3 and yt-dlp, which it asks permission to install on first use.",
+      "category": "productivity",
+      "keywords": [
+        "youtube",
+        "transcript",
+        "captions",
+        "subtitles",
+        "summary",
+        "yt-dlp"
+      ]
     }
   ]
 }

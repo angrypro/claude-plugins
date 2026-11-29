@@ -25,14 +25,15 @@ and `claude plugin install voice-chat-tts@angrypro-plugins`. Get new versions wi
 | Plugin | What it does |
 |---|---|
 | [voice-chat-tts](plugins/voice-chat-tts) | Reads Claude Code answers out loud with local Kokoro TTS (English, Portuguese, Spanish), with soft processing music while Claude works. Linux. |
+| [youtube-transcript](plugins/youtube-transcript) | Turns what is said in a YouTube video into clean text from its captions, locally with yt-dlp; subtitles on request. Needs Python 3 and yt-dlp, which it asks permission to install on first use. Linux, macOS. |
 
 ## For the maintainer
 
 Each plugin's skill is developed elsewhere and copied here per release:
 
 ```bash
-scripts/sync-skill.sh voice-chat-tts ~/angry/angry-ai/.claude/skills/voice-chat-tts
-git add -A && git commit -m "voice-chat-tts X.Y" && git push
+scripts/sync-skill.sh PLUGIN ~/angry/angry-ai/.claude/skills/PLUGIN   # e.g. voice-chat-tts, youtube-transcript
+git add -A && git commit -m "PLUGIN X.Y" && git push
 ```
 
 `sync-skill.sh` copies the skill, sets the plugin version from the skill's
