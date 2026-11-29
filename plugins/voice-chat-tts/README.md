@@ -62,6 +62,6 @@ Or just ask Claude ("turn off the voice", "speak faster", "desliga a musiquinha"
 
 ## Author and feedback
 
-André Felipe Silveira Avelar — version 1.3.2. License: MIT (see `skills/voice-chat-tts/LICENSE`).
+André Felipe Silveira Avelar — version 1.3.3. License: MIT (see `skills/voice-chat-tts/LICENSE`).
 
 Bugs, questions or change requests: [open an issue](https://github.com/angrypro/claude-plugins/issues).
