@@ -4,7 +4,7 @@ description: 'Install, update, repair or uninstall Claude Voice (answers read al
 license: MIT
 metadata:
   author: André Felipe Silveira Avelar
-  version: "1.5"
+  version: "1.6"
   repository: "https://github.com/angrypro/claude-plugins"
   issues: "https://github.com/angrypro/claude-plugins/issues"
 ---
@@ -55,7 +55,7 @@ French, Italian, Hindi, Japanese and Mandarin.
 | `claude_voice_daemon.py`, `claude_voice_say.py`, `claude_voice_sounds.py`, `claude_voice_i18n.py`, `locales/*.json`, `REFERENCE.md` | `~/.local/share/claude-voice/` |
 | venv with `kokoro-onnx` (pinned version) | `~/.local/share/claude-voice/venv` |
 | model `kokoro-v1.0.onnx` + `voices-v1.0.bin` (~340 MB, hash-checked) | `~/.local/share/claude-voice/` |
-| hooks `UserPromptSubmit`, `PreToolUse`, `PostToolUse`, `Stop` | `~/.claude/settings.json` |
+| hooks `UserPromptSubmit`, `PreToolUse`, `PostToolUse`, `Stop`, `Notification` | `~/.claude/settings.json` |
 | user language (only with `--lang`) | `~/.claude/claude-voice-lang` |
 | short "Claude Voice" section between markers (points to `REFERENCE.md`) | `~/.claude/CLAUDE.md` |
 
@@ -95,7 +95,12 @@ in a project, or the plugin's `skills/voice-chat-tts/` when installed as a plugi
    install. On Ubuntu/Debian:
    - `paplay`/`pactl`: `sudo apt install pulseaudio-utils`
    - `xinput` (optional, for Esc / Ctrl+D): `sudo apt install xinput`
-   - `uv` (preferred) or `sudo apt install python3-venv`
+   - `python3` 3.8 or newer (runs the hook and the commands)
+   - `uv` (preferred) or `sudo apt install python3-venv`. The Kokoro venv needs
+     Python 3.10-3.13 (kokoro-onnx); the installer looks for `python3`, then
+     `python3.13`..`python3.10`, then a Python uv already has. With uv, if none
+     is found, uv downloads one, so an older system `python3` (e.g. 3.8 on
+     Ubuntu 20.04 / Mint 20) is fine.
    - `curl`, to download the model
 
 3. **Install** (with the language picked above):
@@ -153,8 +158,9 @@ installing overwrites the home copy without backup.
   `~/.claude/claude-voice-off` exists, the Voice is off (`claude-voice on`).
 - **Wrong accent**: the voice does not match the language (`claude-voice status` warns);
   `claude-voice voice default` uses the default voice of the language.
-- **Audio on the wrong device**: the background process uses the first
-  `alsa_output.*` sink from `pactl list short sinks`.
+- **Audio on the wrong device**: players use `pick_sink()` (claude_voice_i18n.py): the default
+  sink when it is a real device (`alsa_output.*`, `bluez_sink.*`), else the first sound card;
+  virtual sinks (NoMachine, null, `snd_aloop`) are skipped.
 
 ## Final answer
 

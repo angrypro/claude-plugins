@@ -337,6 +337,47 @@ CONFIG = f"{HOME}/.claude/claude-voice-sound"
 OFF = f"{HOME}/.claude/claude-voice-sound-off"
 DEFAULT = "tunes vol=0.035"
 
+# ------------------------------------------------------------ attention
+# Played once when Claude stops to wait for the user (permission, question).
+# ~/.claude/claude-voice-alert-off: if it exists, no attention or session switch sound.
+ALERT_OFF = f"{HOME}/.claude/claude-voice-alert-off"
+ALERT_VOL = 0.3
+
+
+def attention(volume=ALERT_VOL):
+    """Two rising bell notes (G5 -> C6), under 1 s, as PCM s16le bytes.
+
+    Short and brighter than the processing tunes, so it reads as "your turn".
+    """
+    out = np.zeros(int(0.95 * SR))
+    for start, freq in ((0.0, G5), (0.17, 2 * C5)):
+        sig = _note(freq, 0.75, 0.2, partials=BELL, attack=0.006)
+        i = int(start * SR)
+        out[i:i + len(sig)] += sig[:len(out) - i]
+    x = _norm(out) * volume
+    n = int(0.05 * SR)
+    x[-n:] *= np.linspace(1, 0, n)
+    return _bytes(x)
+
+
+SWITCH_VOL = 0.22
+
+
+def session_switch(volume=SWITCH_VOL):
+    """Two falling bell notes (C6 -> G5): the attention sound upside down.
+
+    Played before the audio of another session, so the change is heard at once.
+    """
+    out = np.zeros(int(0.85 * SR))
+    for start, freq in ((0.0, 2 * C5), (0.15, G5)):
+        sig = _note(freq, 0.7, 0.18, partials=BELL, attack=0.006)
+        i = int(start * SR)
+        out[i:i + len(sig)] += sig[:len(out) - i]
+    x = _norm(out) * volume
+    n = int(0.05 * SR)
+    x[-n:] *= np.linspace(1, 0, n)
+    return _bytes(x)
+
 
 def expand(names):
     out = []
@@ -431,13 +472,8 @@ def config_cmd(args):
 
 # ------------------------------------------------------------ preview
 def _sink_args():
-    out = subprocess.run(["pactl", "list", "short", "sinks"],
-                         capture_output=True, text=True).stdout
-    for line in out.splitlines():  # the sound card, not the NoMachine device
-        p = line.split("\t")
-        if len(p) > 1 and p[1].startswith("alsa_output."):
-            return ["-d", p[1]]
-    return []
+    s = i18n.pick_sink()
+    return ["-d", s] if s else []
 
 
 def _daemon_busy():

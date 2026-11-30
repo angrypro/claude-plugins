@@ -106,6 +106,8 @@
     "link": " enlace ",
     "cut": "... respuesta cortada.",
     "session": "Sesión {name}.",
+    "attention": "Se necesita atención en la sesión: {name}.",
+    "attention_unnamed": "Se necesita atención.",
     "sound_state": "Sonido de procesando: {state}, volumen {vol}",
     "sound_on": "activado",
     "sound_off": "DESACTIVADO",

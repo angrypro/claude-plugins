@@ -103,6 +103,8 @@
     "link": " link ",
     "cut": "... response cut short.",
     "session": "Session {name}.",
+    "attention": "Attention needed in session: {name}.",
+    "attention_unnamed": "Attention needed.",
     "sound_state": "Processing sound: {state}, volume {vol}",
     "sound_on": "on",
     "sound_off": "OFF",

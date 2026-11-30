@@ -1,6 +1,6 @@
 {
   "name": "voice-chat-tts",
-  "version": "1.5.0",
+  "version": "1.6.0",
   "description": "Reads Claude Code answers out loud with local Kokoro TTS (English, Portuguese, Spanish), with soft processing music while Claude works.",
   "author": {
     "name": "André Felipe Silveira Avelar",

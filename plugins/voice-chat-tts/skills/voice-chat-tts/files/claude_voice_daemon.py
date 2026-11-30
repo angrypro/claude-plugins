@@ -11,6 +11,9 @@ Listens on a Unix socket (~/.cache/claude-voice.sock), one JSON message per conn
                      and speaks each new text block as soon as it is written
   {"cmd": "end",  "session", "turn", "transcript", "last"}  -> end of the answer:
                      speaks what is left (or "last", if there is no transcript) and stops following
+  {"cmd": "wait", "session", "turn", "transcript", "kind"}  -> Claude waits for the user
+                     (permission, question, plan): no processing sound until the next
+                     "turn"/"end", and the attention sound plays once
 
 - Texts are spoken in order, one after the other (no overlap).
 - While speaking, the Esc key (passive watcher via xinput):
@@ -59,6 +62,7 @@ AMBIENT_DELAY = 0.8          # seconds processing without speech before the soun
 AMBIENT_FADE = 0.4            # sound fade-in (s)
 AMBIENT_FADE_OUT = 0.8        # fade-out before speech starts or when the answer ends (s)
 AMBIENT_FADE_QUICK = 0.25     # fade-out on held Esc / Ctrl+D: the user wants silence (s)
+ALERT_REPEAT = 5.0            # one attention sound per wait (permission + question hooks)
 AMBIENT_AHEAD = 0.25          # how far ahead of playback the sound is written (s)
 AMBIENT_CHUNK = int(0.05 * SR) * 2  # bytes per write: 50 ms of s16le mono
 MAX_CHARS = 3000              # per text block
@@ -150,6 +154,22 @@ def session_name(session, transcript):
     return custom or ai or derived
 
 
+def attention_key(session):
+    """Queue key of the spoken attention message of a session.
+
+    Not the session itself: no "Session <name>." intro before it, and it can be
+    dropped on its own when the user answers before it plays.
+    """
+    return f"attention:{session}"
+
+
+def owner(key):
+    """Session a queue key belongs to (the attention message counts as its session)."""
+    if isinstance(key, str) and key.startswith("attention:"):
+        return key[len("attention:"):]
+    return key
+
+
 def announcement(name):
     """ "Session <name>." in the user language, with a short name."""
     words = name.split()
@@ -192,6 +212,8 @@ class Follower:
         self.muted = False  # Ctrl+D: speak nothing more of this answer
         self.interrupted = False  # user interrupted: the answer ended without a Stop hook
         self.no_ambient = False   # held Esc: no "processing" sound in this answer
+        self.waiting = False      # stopped to wait for the user (permission, question)
+        self.alerted = 0.0        # when the attention sound last played (no repeats)
 
     def _parse(self, raw, blocks):
         for line in raw.decode("utf-8", "replace").splitlines():
@@ -258,6 +280,11 @@ class SessionQueue:
     def put(self, item):
         with self.cond:
             self.items.append(item)
+            self.cond.notify()
+
+    def put_front(self, item):
+        with self.cond:
+            self.items.insert(0, item)
             self.cond.notify()
 
     def get(self, timeout, prefer=None):
@@ -361,16 +388,7 @@ class Speaker:
 
     # ------------------------------------------------------------ audio
     def sink(self):
-        try:
-            out = subprocess.run(["pactl", "list", "short", "sinks"],
-                                 capture_output=True, text=True, timeout=3).stdout
-            for line in out.splitlines():
-                p = line.split("\t")
-                if len(p) > 1 and p[1].startswith("alsa_output."):
-                    return p[1]
-        except (OSError, subprocess.SubprocessError):
-            pass
-        return None
+        return i18n.pick_sink()
 
     def stop(self, reason):
         with self.lock:
@@ -393,6 +411,7 @@ class Speaker:
         with self.lock:
             self.cuts[session] = self.cuts.get(session, 0) + 1
             n = self.q.remove_session(session)
+            n += self.q.remove_session(attention_key(session))
             cut = self.speaking and self.cur_session == session
             if cut:
                 self.skip_item = self.cur_item
@@ -481,7 +500,8 @@ class Speaker:
         except OSError:
             pass
         with self.flock:
-            return any(not (f.muted or f.no_ambient) for f in self.followers.values())
+            return any(not (f.muted or f.no_ambient or f.waiting)
+                       for f in self.followers.values())
 
     def quiet_ambient(self):
         """Held Esc: no "processing" sound until the current answers end."""
@@ -694,7 +714,69 @@ class Speaker:
         if self.amb:
             self.stop_ambient(fade=AMBIENT_FADE_QUICK)
 
+    def wait_user(self, session, turn, path, kind):
+        """Claude stopped to wait for the user (permission, question, plan).
+
+        Stops the "processing" sound until the answer goes on (next turn/end) and
+        plays the attention sound once. Speech already queued still plays.
+        """
+        f = self.follow(session, turn, path)
+        with self.flock:
+            f.waiting = True
+            repeat = time.time() - f.alerted < ALERT_REPEAT
+            if not repeat:
+                f.alerted = time.time()
+        if self.amb:
+            self.stop_ambient(fade=AMBIENT_FADE_QUICK)
+        log(f"waiting for the user ({kind}, session {str(session)[:8]})")
+        if not repeat:
+            threading.Thread(target=self.play_alert, args=(session, path),
+                             daemon=True).start()
+
+    def play_alert(self, session, path):
+        """Attention sound, then "Attention needed in session: <name>." (front of the queue)."""
+        # own import: does not wait for the model to load (cold start)
+        import claude_voice_sounds as snd
+        if os.path.exists(snd.ALERT_OFF):
+            return
+        self.play_cue(snd.attention(), "attention")
+        with self.flock:  # answered during the sound: nothing to say
+            f = self.followers.get(session)
+            if f is None or not f.waiting:
+                return
+        name = session_name(session, path or self.transcripts.get(session))
+        if name:
+            text = i18n.t("attention", name=" ".join(name.split()[:SESSION_NAME_WORDS]))
+        else:
+            text = i18n.t("attention_unnamed")
+        self.last_activity = time.time()
+        self.q.put_front((attention_key(session), clean(text), current_voice()))
+        log(f"queued (attention, session {str(session)[:8]})")
+
+    def play_cue(self, pcm, what):
+        """Play a short cue sound (attention, session switch) and wait for it to end."""
+        cmd = ["paplay", "--raw", f"--rate={SR}", "--channels=1", "--format=s16le",
+               "--client-name=claude-voice-alert"]
+        s = self.sink()
+        if s:
+            cmd += ["-d", s]
+        try:
+            subprocess.run(cmd, input=pcm, stderr=subprocess.DEVNULL, timeout=10)
+        except (OSError, subprocess.SubprocessError) as e:
+            log(f"{what} sound failed: {e}")
+
+    def answered(self, session):
+        """The answer goes on: no longer waiting; drop an attention message not yet spoken."""
+        with self.flock:
+            f = self.followers.get(session)
+            was = f is not None and f.waiting
+            if f is not None:
+                f.waiting = False
+        if was and self.q.remove_session(attention_key(session)):
+            log(f"attention message dropped (session {str(session)[:8]} answered)")
+
     def end(self, session, turn, path, last):
+        self.answered(session)
         f = self.follow(session, turn, path)
         with self.flock:
             if f.muted:
@@ -740,10 +822,14 @@ class Speaker:
             # Audios of another session right after (queue with several sessions): say
             # first whose they are. The first audio, or one after the queue ran dry,
             # goes without it: it is from the session the user is looking at.
-            intro = None
-            if self.busy and session != self.cur_session:
+            # The switch sound (two falling bell notes) comes before it, so the change
+            # is clear even without listening to the words. Not before the attention
+            # message: it has its own sound.
+            intro, chime = None, False
+            if self.busy and owner(session) != owner(self.cur_session):
                 log(f"session switch: {str(self.cur_session)[:8]} -> {str(session)[:8]}")
-                if session is not None:
+                if session is not None and owner(session) == session:
+                    chime = not os.path.exists(sounds.ALERT_OFF)
                     name = session_name(session, self.transcripts.get(session))
                     if name:
                         intro = announcement(name)
@@ -753,7 +839,9 @@ class Speaker:
             self.start_watcher()
             try:
                 gen, cuts = self.gen, self.cuts.get(session, 0)
-                if intro:
+                if chime:
+                    self.play_cue(sounds.session_switch(), "session switch")
+                if intro and gen == self.gen and cuts == self.cuts.get(session, 0):
                     self.speak(intro, spec)
                 # held Esc / Ctrl+D / new message in this session during the intro
                 if gen == self.gen and cuts == self.cuts.get(session, 0):
@@ -778,9 +866,13 @@ def handle(conn, sp):
         cmd = msg.get("cmd")
         if cmd == "say" and msg.get("text"):
             sp.enqueue(msg["text"], "say")
-        elif cmd == "turn":
+        elif cmd == "turn":  # the answer goes on: no longer waiting for the user
+            sp.answered(msg.get("session"))
             sp.follow(msg.get("session"), msg.get("turn"), msg.get("transcript") or "",
                       bool(msg.get("fresh")))
+        elif cmd == "wait":
+            sp.wait_user(msg.get("session"), msg.get("turn"), msg.get("transcript") or "",
+                         msg.get("kind") or "?")
         elif cmd == "end":
             sp.end(msg.get("session"), msg.get("turn"), msg.get("transcript") or "",
                    msg.get("last"))

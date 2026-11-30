@@ -11,15 +11,20 @@ and has nothing to say, a soft "processing" tune plays and fades out before spee
 - Esc skips the current audio (hold it to silence everything); Ctrl+D (VS Code voice
   dictation) silences it at once
 - Several sessions share one queue; a new message silences only its own session, and
-  when another session's answer plays right after,
-  it starts with "Session <name>"
+  when another session's answer plays right after, a short chime and "Session <name>"
+  mark the switch
+- When Claude stops to wait for you (permission prompt, question, plan approval), the
+  processing tune stops and a chime plus "Attention needed in session: <name>" tell you
+  it is your turn
+- Plays on your default output, so it follows a Bluetooth headset
 - Rotating processing tunes, volume and on/off configurable (`claude-voice sound`)
 - Small context cost: about 160 tokens per session
 
 ## Requirements
 
 - Linux with PulseAudio or PipeWire (`paplay`, `pactl`: package `pulseaudio-utils`)
-- Python 3.10+, and `uv` (preferred) or `python3-venv`
+- Python 3.8+ as `python3`, and `uv` (preferred) or Python 3.10–3.13 with `python3-venv`
+  (the Kokoro environment needs 3.10–3.13; with `uv`, it is downloaded if missing)
 - `curl` (downloads the ~340 MB model once)
 - Optional: `xinput`, for the Esc / Ctrl+D keys
 
@@ -43,7 +48,7 @@ Review `skills/voice-chat-tts/scripts/install.sh` before running it. It writes:
 |---|---|
 | `~/.local/bin/` | `claude-voice` (+ links `claude-voz`, `claude-audio`) and `claude-voices` |
 | `~/.claude/hooks/claude-voice-hook.py` | the hook that follows each answer |
-| `~/.claude/settings.json` | 4 hooks (`UserPromptSubmit`, `PreToolUse`, `PostToolUse`, `Stop`); other settings are kept, a backup is saved first |
+| `~/.claude/settings.json` | 5 hooks (`UserPromptSubmit`, `PreToolUse`, `PostToolUse`, `Stop`, `Notification`); other settings are kept, a backup is saved first |
 | `~/.claude/CLAUDE.md` | a 5-line section between markers; the rest of the file is kept, a backup is saved first |
 | `~/.local/share/claude-voice/` | background process, Python venv with `kokoro-onnx`, model and voices (hash-checked) |
 | `~/.claude/claude-voice-*` | your settings (language, voice, sound list), only when you change them |
@@ -65,6 +70,6 @@ Or just ask Claude ("turn off the voice", "speak faster", "desliga a musiquinha"
 
 ## Author and feedback
 
-André Felipe Silveira Avelar — version 1.5.0. License: MIT (see `skills/voice-chat-tts/LICENSE`).
+André Felipe Silveira Avelar — version 1.6.0. License: MIT (see `skills/voice-chat-tts/LICENSE`).
 
 Bugs, questions or change requests: [open an issue](https://github.com/angrypro/claude-plugins/issues).

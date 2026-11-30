@@ -33,6 +33,7 @@ HOOKS = {
     "PreToolUse": (HOOK, 10),
     "PostToolUse": (HOOK, 10),
     "Stop": (HOOK, 10),
+    "Notification": (HOOK, 10),  # permission prompt: attention sound
 }
 START = "<!-- claude-voice:start"
 END = "<!-- claude-voice:end -->"
@@ -128,7 +129,7 @@ def settings_check():
     if missing:
         print(f"   missing hooks: {', '.join(missing)}")
         return 1
-    print("   hooks: ok (4 events)")
+    print(f"   hooks: ok ({len(HOOKS)} events)")
     return 0
 
 

@@ -9,6 +9,9 @@ Modes:
   (no arguments)    PreToolUse / PostToolUse / Stop hooks: notify the background
                     process, which follows the session transcript and speaks each
                     new text block as soon as it is written (without repeating).
+                    Notification (permission) and PreToolUse of AskUserQuestion /
+                    ExitPlanMode: Claude waits for the user, so the processing
+                    sound stops and an attention sound plays once.
   --stop            clear the queue and go silent; with UserPromptSubmit hook data,
                     also start following the new answer.
   --skip            skip only the current audio (same as a quick Esc).
@@ -76,12 +79,38 @@ def say(text):
 
 
 # ---------------------------------------------------------------- hooks
+# Tools that stop and wait for the user's answer before they run
+ASK_TOOLS = {"AskUserQuestion": "question", "ExitPlanMode": "plan"}
+
+
+def waiting_kind(data):
+    """What Claude is waiting for from the user, or None if it is not waiting."""
+    event = data.get("hook_event_name")
+    if event == "PreToolUse":
+        return ASK_TOOLS.get(data.get("tool_name"))
+    if event == "Notification":
+        kind = data.get("notification_type")
+        if not kind:  # older Claude Code: only the message
+            text = (data.get("message") or "").lower()
+            kind = "permission_prompt" if "permission" in text else "other"
+        if kind in ("permission_prompt", "elicitation_dialog"):
+            return "permission" if kind == "permission_prompt" else "question"
+    return None  # e.g. idle_prompt: the answer already ended
+
+
 def hook(data):
     """Notify the background process; it follows the transcript and speaks the new blocks."""
     event = data.get("hook_event_name", "?")
     msg = {"session": data.get("session_id", "no-session"),
            "turn": data.get("prompt_id") or "?",
            "transcript": data.get("transcript_path") or ""}
+    kind = waiting_kind(data)
+    if kind:  # stop the processing sound and play the attention sound
+        send(dict(msg, cmd="wait", kind=kind))
+        log(f"{event}: waiting for the user ({kind})")
+        return
+    if event == "Notification":  # nothing to do (e.g. idle): don't wake the process
+        return
     if event == "Stop":
         msg.update(cmd="end", last=data.get("last_assistant_message"))
     else:  # UserPromptSubmit, PreToolUse, PostToolUse

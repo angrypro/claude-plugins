@@ -26,6 +26,11 @@ PY="$VENV/bin/python"
 LANG_FILE="$HOME/.claude/claude-voice-lang"
 
 KOKORO_ONNX_VERSION="0.6.1"
+# Python range kokoro-onnx accepts (Requires-Python). It is only for the venv:
+# the hook and the commands run with the system python3 (3.8 or newer).
+VENV_PY_SPEC=">=3.10,<3.14"
+VENV_PY_CHECK='import sys; sys.exit(not ((3, 10) <= sys.version_info[:2] < (3, 14)))'
+VENV_PYTHON=""   # interpreter for the venv, found by find_venv_python
 MODEL_URL="https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0"
 declare -A SHA256=(
   [kokoro-v1.0.onnx]=7d5df8ecf7d4b1878015a32686053fd0eebe2bc377234608764cc0ef3636a6c5
@@ -80,15 +85,32 @@ die()  { echo "ERROR: $*" >&2; exit 1; }
 sha() { sha256sum "$1" | cut -d' ' -f1; }
 current_lang() { cat "$LANG_FILE" 2>/dev/null || echo "en (default)"; }
 
+# Sets VENV_PYTHON to a Python that kokoro-onnx accepts ($VENV_PY_SPEC): the
+# system python3 when it fits, else python3.13..python3.10 in PATH, else one
+# uv already has. Empty when none is found (uv can still download one).
+find_venv_python() {
+  VENV_PYTHON=""
+  local c p
+  for c in python3 python3.13 python3.12 python3.11 python3.10; do
+    p="$(command -v "$c" 2>/dev/null)" || continue
+    if "$p" -c "$VENV_PY_CHECK" 2>/dev/null; then VENV_PYTHON="$p"; return; fi
+  done
+  if command -v uv >/dev/null; then
+    p="$(uv python find --no-python-downloads "$VENV_PY_SPEC" 2>/dev/null)" || p=""
+    if [ -n "$p" ] && "$p" -c "$VENV_PY_CHECK" 2>/dev/null; then VENV_PYTHON="$p"; fi
+  fi
+  return 0
+}
+
 # ------------------------------------------------------------ prerequisites
 check_prereqs() {
   step "System prerequisites"
   [ "$(uname -s)" = Linux ] || die "Linux only (uses PulseAudio/PipeWire through paplay)."
   local missing=() optional=()
-  if python3 -c 'import sys; sys.exit(sys.version_info < (3, 10))' 2>/dev/null; then
+  if python3 -c 'import sys; sys.exit(sys.version_info < (3, 8))' 2>/dev/null; then
     ok "python3 $(python3 -c 'import platform; print(platform.python_version())')"
   else
-    missing+=("python3 (3.10 or newer)")
+    missing+=("python3 (3.8 or newer)")
   fi
   for c in paplay pactl; do
     command -v "$c" >/dev/null && ok "$c" || missing+=("$c (package pulseaudio-utils)")
@@ -96,12 +118,21 @@ check_prereqs() {
   if [ -z "$MODEL_FROM" ]; then
     command -v curl >/dev/null && ok "curl" || missing+=("curl")
   fi
+  find_venv_python
   if command -v uv >/dev/null; then
     ok "uv $(uv --version | cut -d' ' -f2)"
-  elif python3 -m venv --help >/dev/null 2>&1 && python3 -c 'import ensurepip' 2>/dev/null; then
-    ok "python3 -m venv (uv not found; using venv + pip)"
+    if [ -n "$VENV_PYTHON" ]; then
+      ok "Python for Kokoro: $VENV_PYTHON ($("$VENV_PYTHON" -c 'import platform; print(platform.python_version())'))"
+    else
+      ok "Python for Kokoro: none $VENV_PY_SPEC found; uv will download one"
+    fi
+  elif [ -n "$VENV_PYTHON" ] && "$VENV_PYTHON" -m venv --help >/dev/null 2>&1 \
+       && "$VENV_PYTHON" -c 'import ensurepip' 2>/dev/null; then
+    ok "Python for Kokoro: $VENV_PYTHON -m venv (uv not found; using venv + pip)"
+  elif [ -n "$VENV_PYTHON" ]; then
+    missing+=("uv, or the venv module for $VENV_PYTHON (package python3-venv)")
   else
-    missing+=("uv or python3-venv")
+    missing+=("uv, or Python $VENV_PY_SPEC with venv (kokoro-onnx needs it)")
   fi
   command -v xinput >/dev/null && ok "xinput" \
     || optional+=("xinput (package xinput): without it Esc / Ctrl+D do not skip or silence audio")
@@ -234,10 +265,10 @@ install_venv() {
   fi
   mkdir -p "$KOKORO_DIR"
   if command -v uv >/dev/null; then
-    [ -x "$PY" ] || uv venv -q --python "$(command -v python3)" "$VENV"
+    [ -x "$PY" ] || uv venv -q --python "${VENV_PYTHON:-$VENV_PY_SPEC}" "$VENV"
     uv pip install -q --python "$PY" "kokoro-onnx==$KOKORO_ONNX_VERSION"
   else
-    [ -x "$PY" ] || python3 -m venv "$VENV"
+    [ -x "$PY" ] || "$VENV_PYTHON" -m venv "$VENV"
     "$PY" -m pip install -q "kokoro-onnx==$KOKORO_ONNX_VERSION"
   fi
   echo "   installed: $VENV"

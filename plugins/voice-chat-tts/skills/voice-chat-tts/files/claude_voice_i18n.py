@@ -153,6 +153,42 @@ def _fields(text):
     return [f for _, f, _, _ in string.Formatter().parse(text) if f]
 
 
+# ------------------------------------------------------------ audio output
+# Shared by every player (daemon, sound preview, claude-voices): this module
+# is the one they all import with plain python3 (no numpy).
+_REAL_SINK = ("alsa_output.", "bluez_sink.", "bluez_output.")
+_VIRTUAL_SINK = ("snd_aloop",)  # ALSA loopback: an alsa_output that nobody hears
+
+
+def _is_real_sink(name):
+    return name.startswith(_REAL_SINK) and not any(v in name for v in _VIRTUAL_SINK)
+
+
+def pick_sink():
+    """The sink to play on: the default one (e.g. a Bluetooth headset) when it
+    is a real device; otherwise the first sound card. Virtual devices
+    (NoMachine's nx_voice_out, null sinks, the ALSA loopback) are skipped.
+    None = let PulseAudio decide."""
+    import subprocess
+    env = dict(os.environ, LC_ALL="C")  # pactl labels are translated otherwise
+    try:
+        sinks = [line.split("\t")[1] for line in subprocess.run(
+            ["pactl", "list", "short", "sinks"], capture_output=True, text=True,
+            timeout=3, env=env).stdout.splitlines() if "\t" in line]
+        info = subprocess.run(["pactl", "info"], capture_output=True, text=True,
+                              timeout=3, env=env).stdout
+    except (OSError, subprocess.SubprocessError):
+        return None
+    default = next((line.split(":", 1)[1].strip() for line in info.splitlines()
+                    if line.startswith("Default Sink:")), "")
+    if default in sinks and _is_real_sink(default):
+        return default
+    for name in sinks:
+        if name.startswith("alsa_output.") and _is_real_sink(name):
+            return name
+    return next((n for n in sinks if n.startswith("alsa_output.")), None)
+
+
 if __name__ == "__main__":
     if sys.argv[1:] == ["--check"]:
         sys.exit(1 if check() else 0)
