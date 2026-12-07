@@ -45,6 +45,7 @@ PROGRAMS=(
   "claude_voice_daemon.py|$KOKORO_DIR/claude_voice_daemon.py|644"
   "claude_voice_say.py|$KOKORO_DIR/claude_voice_say.py|644"
   "claude_voice_sounds.py|$KOKORO_DIR/claude_voice_sounds.py|644"
+  "claude_voice_keys.py|$KOKORO_DIR/claude_voice_keys.py|644"
   "REFERENCE.md|$KOKORO_DIR/REFERENCE.md|644"
 )
 # installation before the rename to Claude Voice (claude-voz + ~/.local/share/kokoro)
@@ -136,6 +137,8 @@ check_prereqs() {
   fi
   command -v xinput >/dev/null && ok "xinput" \
     || optional+=("xinput (package xinput): without it Esc / Ctrl+D do not skip or silence audio")
+  python3 -c 'import ctypes.util, sys; sys.exit(not ctypes.util.find_library("X11"))' 2>/dev/null && ok "libX11" \
+    || optional+=("libX11 (package libx11-6): without it the global shortcuts (Super+Shift+V / Super+Shift+M) do not work")
   for o in "${optional[@]}"; do echo "   optional, missing: $o"; done
   if [ ${#missing[@]} -gt 0 ]; then
     for m in "${missing[@]}"; do echo "   MISSING: $m"; done
@@ -226,6 +229,21 @@ restart_daemon() {  # the background process keeps the old code in memory
     python3 "$HOOKS_DIR/claude-voice-hook.py" --quit || true
     echo "   background process restarted (it comes back with the new code on the next speech)"
   fi
+  restart_keys
+}
+
+KEYS_LOCK="$HOME/.cache/claude-voice-keys.lock"
+stop_keys() {  # the shortcut watcher: its pid is in the lock file it holds
+  local pid
+  pid="$(cat "$KEYS_LOCK" 2>/dev/null || true)"
+  if [ -n "$pid" ] && grep -qs claude_voice_keys "/proc/$pid/cmdline"; then kill "$pid" 2>/dev/null || true; fi
+}
+restart_keys() {  # it starts with the desktop session, so start it now too
+  [ -n "${DISPLAY:-}" ] || { echo "   shortcuts: no graphical session here; they start with the first Claude Code message"; return 0; }
+  if [ "$CHANGED" -eq 1 ]; then stop_keys; sleep 0.3; fi
+  # Cinnamon: registers them as custom shortcuts of the desktop; other X11: starts the watcher
+  python3 "$KOKORO_DIR/claude_voice_keys.py" --apply && sleep 0.3 \
+    && echo "   shortcuts: $(python3 "$KOKORO_DIR/claude_voice_keys.py" --check | tr '\n' ' ')" || true
 }
 
 check_programs() {
@@ -363,6 +381,9 @@ case "$MODE" in
   uninstall)
     step "Stopping the background process"
     [ -e "$HOOKS_DIR/claude-voice-hook.py" ] && python3 "$HOOKS_DIR/claude-voice-hook.py" --quit || true
+    # before the files go: takes the shortcuts out of the desktop settings (Cinnamon)
+    [ -e "$KOKORO_DIR/claude_voice_keys.py" ] && python3 "$KOKORO_DIR/claude_voice_keys.py" --remove || true
+    stop_keys
     step "Claude Code (hooks and CLAUDE.md)"
     $CONFIGURE settings-remove
     $CONFIGURE claudemd-remove

@@ -10,6 +10,9 @@ and has nothing to say, a soft "processing" tune plays and fades out before spee
   in the three languages (`on`, `ligar`, `activar`...)
 - Esc skips the current audio (hold it to silence everything); Ctrl+D (VS Code voice
   dictation) silences it at once
+- Global shortcuts, in any window: Super+Shift+V turns the Voice on/off and
+  Super+Shift+M the processing tune, saying the new state out loud; change or
+  disable them with `claude-voice keys` (X11 only)
 - Several sessions share one queue; a new message silences only its own session, and
   when another session's answer plays right after, a short chime and "Session <name>"
   mark the switch
@@ -27,6 +30,8 @@ and has nothing to say, a soft "processing" tune plays and fades out before spee
   (the Kokoro environment needs 3.10–3.13; with `uv`, it is downloaded if missing)
 - `curl` (downloads the ~340 MB model once)
 - Optional: `xinput`, for the Esc / Ctrl+D keys
+- Optional: an X11 desktop (`libX11`), for the global shortcuts; on Cinnamon they are
+  registered as the desktop's own custom shortcuts
 
 ## Install
 
@@ -52,6 +57,7 @@ Review `skills/voice-chat-tts/scripts/install.sh` before running it. It writes:
 | `~/.claude/CLAUDE.md` | a 5-line section between markers; the rest of the file is kept, a backup is saved first |
 | `~/.local/share/claude-voice/` | background process, Python venv with `kokoro-onnx`, model and voices (hash-checked) |
 | `~/.claude/claude-voice-*` | your settings (language, voice, sound list), only when you change them |
+| Cinnamon keyboard settings (Cinnamon only) | two custom shortcuts named "Claude Voice: ..."; removed on uninstall |
 
 It installs no system packages and never runs with `sudo`. To remove everything:
 ask Claude to **"uninstall the voice"** (it runs `install.sh --uninstall`), then
@@ -63,6 +69,7 @@ ask Claude to **"uninstall the voice"** (it runs `install.sh --uninstall`), then
 claude-voice on | off          claude-voice status
 claude-voice lang pt           claude-voice voice default
 claude-voice sound off         claude-voice sounds        (preview the tunes)
+claude-voice keys               claude-voice keys voice super+f9
 claude-voice help
 ```
 
@@ -70,6 +77,6 @@ Or just ask Claude ("turn off the voice", "speak faster", "desliga a musiquinha"
 
 ## Author and feedback
 
-André Felipe Silveira Avelar — version 1.6.0. License: MIT (see `skills/voice-chat-tts/LICENSE`).
+André Felipe Silveira Avelar — version 1.7.0. License: MIT (see `skills/voice-chat-tts/LICENSE`).
 
 Bugs, questions or change requests: [open an issue](https://github.com/angrypro/claude-plugins/issues).

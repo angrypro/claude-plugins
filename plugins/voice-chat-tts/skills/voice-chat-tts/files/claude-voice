@@ -51,6 +51,48 @@ def show_voice():
         print(i18n.t("voice_line", v=i18n.default_voice()) + i18n.t("voice_default"))
 
 
+def keys_cmd(rest):
+    """Global shortcuts: show them, turn them on/off or change a combination."""
+    import time
+
+    import claude_voice_keys as keys
+    sub = rest[0].lower() if rest else ""
+    action = i18n.canon(sub)
+    if not rest:
+        pass
+    elif i18n.canon(sub, i18n.SUBWORDS) == "on":
+        if os.path.exists(keys.KEYS_OFF):
+            os.remove(keys.KEYS_OFF)
+    elif i18n.canon(sub, i18n.SUBWORDS) == "off":
+        open(keys.KEYS_OFF, "w").close()
+    elif i18n.canon(sub, i18n.SUBWORDS) == "default":
+        if os.path.exists(keys.KEYS_FILE):
+            os.remove(keys.KEYS_FILE)
+    elif action in keys.ACTIONS and len(rest) == 2:
+        combo = rest[1].lower()
+        if combo not in keys.NONE_WORDS and not keys.parse_combo(combo):
+            sys.exit(i18n.t("keys_bad", x=rest[1]))
+        keys.write_keys({action: "none" if combo in keys.NONE_WORDS else combo})
+    else:
+        sys.exit(i18n.t("keys_usage", cmd=CMD))
+    if rest:
+        keys.apply()
+    else:
+        keys.start_watcher()
+    on = keys.enabled()
+    print(i18n.t("keys_state", state=i18n.t("keys_on" if on else "keys_off")))
+    for name, combo in keys.read_keys().items():
+        print(i18n.t(f"keys_{name}", combo=keys.combo_text(*combo) if combo else i18n.t("keys_none")))
+    if on and any(keys.read_keys().values()):
+        for _ in range(20):  # the watcher grabs the keys right after starting, or gives up
+            if keys.active():
+                break
+            time.sleep(0.05)
+        time.sleep(0.3)
+        if not keys.active():
+            print(i18n.t("keys_down", cmd=CMD))
+
+
 def main():
     args = sys.argv[1:]
     cmd = i18n.canon(args[0]) if args else "status"
@@ -109,6 +151,8 @@ def main():
         sys.exit(sounds("config", *rest))
     elif cmd == "sounds":
         sys.exit(sounds(*rest))
+    elif cmd == "keys":
+        keys_cmd(rest)
     elif cmd == "log":
         n = rest[0] if rest else "20"
         subprocess.call(["tail", "-n", n, LOG])

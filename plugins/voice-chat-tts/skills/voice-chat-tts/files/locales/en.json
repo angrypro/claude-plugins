@@ -54,6 +54,10 @@
     "sounds": [
       "sounds"
     ],
+    "keys": [
+      "keys",
+      "shortcuts"
+    ],
     "log": [
       "log"
     ],
@@ -112,6 +116,17 @@
     "sound_unknown": "Unknown sound: {x} ({cmd} sounds -l)",
     "sound_usage": "Usage: {cmd} sound {sub} NAME",
     "sound_empty": "The list would be empty; to turn it off use: {cmd} sound off",
+    "keys_state": "Shortcuts: {state}",
+    "keys_on": "on",
+    "keys_off": "OFF",
+    "keys_voice": "  Voice on/off: {combo}",
+    "keys_sound": "  Processing sound on/off: {combo}",
+    "keys_none": "none",
+    "keys_bad": "Not a shortcut: {x} (e.g. super+shift+v; it needs Ctrl, Alt or Super)",
+    "keys_usage": "Usage: {cmd} keys [on | off | default | voice COMBO | sound COMBO]",
+    "keys_down": "The shortcuts are not active: no graphical session (X11), or the key is taken by another program. See: {cmd} log",
+    "key_sound_on": "Music on.",
+    "key_sound_off": "Music off.",
     "groups": "groups",
     "option": "Option {i}: {name}.",
     "voice_n": "Voice {i}, {name}. ",
@@ -139,6 +154,10 @@
     "  sound vol X          change the volume (default 0.035)",
     "  sound default        back to the default (all tunes, volume 0.035)",
     "  sounds [NAMES]       play sounds to compare (sounds -l lists names and groups)",
+    "  keys                 show the global shortcuts (default: Super+Shift+V Voice, Super+Shift+M processing sound)",
+    "  keys on | off        turn the shortcuts on / off",
+    "  keys voice COMBO     change a shortcut, e.g. {cmd} keys voice super+f9   (keys sound COMBO; \"none\" removes)",
+    "  keys default         back to the default shortcuts",
     "  log [N]              last N lines of the log (default 20)",
     "  quit                 stop the background process (it restarts on the next speech)",
     "",

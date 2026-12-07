@@ -57,6 +57,10 @@
     "sounds": [
       "sons"
     ],
+    "keys": [
+      "teclas",
+      "atalhos"
+    ],
     "log": [
       "registro"
     ],
@@ -114,6 +118,17 @@
     "sound_unknown": "Som desconhecido: {x} ({cmd} sons -l)",
     "sound_usage": "Uso: {cmd} som {sub} NOME",
     "sound_empty": "A lista ficaria vazia; para desligar use: {cmd} som off",
+    "keys_state": "Atalhos: {state}",
+    "keys_on": "ligados",
+    "keys_off": "DESLIGADOS",
+    "keys_voice": "  Voz liga/desliga: {combo}",
+    "keys_sound": "  Som de processando liga/desliga: {combo}",
+    "keys_none": "nenhum",
+    "keys_bad": "Não é um atalho: {x} (ex.: super+shift+v; precisa de Ctrl, Alt ou Super)",
+    "keys_usage": "Uso: {cmd} teclas [on | off | padrao | voz COMBINAÇÃO | som COMBINAÇÃO]",
+    "keys_down": "Os atalhos não estão ativos: sem sessão gráfica (X11), ou a tecla já é de outro programa. Veja: {cmd} log",
+    "key_sound_on": "Música ligada.",
+    "key_sound_off": "Música desligada.",
     "groups": "grupos",
     "option": "Opção {i}: {name}.",
     "voice_n": "Voz {i}, {name}. ",
@@ -141,6 +156,10 @@
     "  som vol X            muda o volume (padrão 0.035)",
     "  som padrao           volta ao padrão (todas as musiquinhas, volume 0.035)",
     "  sons [NOMES]         toca os sons para comparar (sons -l lista nomes e grupos)",
+    "  teclas               mostra os atalhos globais (padrão: Super+Shift+V voz, Super+Shift+M som de processando)",
+    "  teclas on | off      liga / desliga os atalhos",
+    "  teclas voz COMBO     troca um atalho, ex.: {cmd} teclas voz super+f9   (teclas som COMBO; \"none\" tira)",
+    "  teclas padrao        volta aos atalhos padrão",
     "  log [N]              últimas N linhas do registro (padrão 20)",
     "  encerrar             encerra o processo de fundo (volta sozinho na próxima fala)",
     "",

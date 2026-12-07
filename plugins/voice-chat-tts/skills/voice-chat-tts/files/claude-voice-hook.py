@@ -20,6 +20,8 @@ Modes:
   --quit            shut down the background process.
 
 While speaking: a quick Esc skips the current audio; holding Esc for 1 s or Ctrl+D cancels the whole queue.
+Anywhere: Super+Shift+V turns the Voice on/off and Super+Shift+M the processing sound (claude_voice_keys.py,
+started here on the first message of a session; "claude-voice keys" shows and changes them).
 
 Turn off temporarily:  touch ~/.claude/claude-voice-off
 Turn on again:         rm ~/.claude/claude-voice-off
@@ -155,6 +157,16 @@ def tell_session(before, me=None):
                                              "additionalContext": ctx}}))
 
 
+def start_keys():
+    """Make sure the global shortcuts are being watched (works with the Voice off too)."""
+    try:
+        sys.path.insert(0, KOKORO_DIR)
+        import claude_voice_keys
+        claude_voice_keys.start_watcher()
+    except Exception as e:  # noqa: BLE001  (never break the user's message)
+        log(f"could not start the shortcuts: {e}")
+
+
 def main():
     args = sys.argv[1:]
     if args[:1] == ["--stop"]:
@@ -172,6 +184,8 @@ def main():
             send({"cmd": "stop", "reason": "new message", "session": session}, start=False)
         else:  # claude-voice stop / off: everything
             send({"cmd": "stop", "reason": "command"}, start=False)
+        if session:
+            start_keys()
         if session and not os.path.exists(OFF_FLAG):
             hook(data)  # start following the new answer right away
             tell_session(before, session)

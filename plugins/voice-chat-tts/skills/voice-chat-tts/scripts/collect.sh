@@ -21,6 +21,7 @@ copy "$HOME/.local/share/claude-voice/claude_voice_i18n.py" claude_voice_i18n.py
 copy "$HOME/.local/share/claude-voice/claude_voice_daemon.py"   claude_voice_daemon.py
 copy "$HOME/.local/share/claude-voice/claude_voice_say.py"      claude_voice_say.py
 copy "$HOME/.local/share/claude-voice/claude_voice_sounds.py"   claude_voice_sounds.py
+copy "$HOME/.local/share/claude-voice/claude_voice_keys.py"     claude_voice_keys.py
 copy "$HOME/.local/share/claude-voice/REFERENCE.md"             REFERENCE.md
 for f in "$HOME"/.local/share/claude-voice/locales/*.json; do
   [ -e "$f" ] && copy "$f" "locales/$(basename "$f")"

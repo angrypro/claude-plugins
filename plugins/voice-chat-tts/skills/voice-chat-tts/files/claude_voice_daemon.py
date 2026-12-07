@@ -26,7 +26,9 @@ Listens on a Unix socket (~/.cache/claude-voice.sock), one JSON message per conn
   every loop. List in ~/.claude/claude-voice-sound ("NAME,NAME vol=X"; default: all
   the tunes); off if ~/.claude/claude-voice-sound-off exists. Stops when speech
   starts, when the answer ends or is interrupted, on a held Esc, on Ctrl+D and
-  when the Voice is off.
+  when the Voice or the sound is turned off.
+- Turning the Voice and the sound on/off with a key is not done here: the global
+  shortcuts live in claude_voice_keys.py, which runs even while this process is down.
 - After IDLE_SECONDS without receiving any text (nothing playing and no answer
   being followed), the process exits by itself. The next speech starts it again.
 """
@@ -57,6 +59,7 @@ CTRL_KEYCODES = {"37", "105"}  # Control_L, Control_R
 D_KEYCODE = "40"               # Ctrl+D (dictation in VS Code) silences the whole queue
 VOICE_FILE = f"{HOME}/.claude/claude-voice-config"
 OFF_FLAG = f"{HOME}/.claude/claude-voice-off"
+SOUND_OFF_FLAG = f"{HOME}/.claude/claude-voice-sound-off"
 PREVIEW_FLAG = f"{HOME}/.cache/claude-voice-preview"  # exists while the sound preview plays
 AMBIENT_DELAY = 0.8          # seconds processing without speech before the sound starts
 AMBIENT_FADE = 0.4            # sound fade-in (s)
@@ -493,6 +496,8 @@ class Speaker:
     def ambient_wanted(self):
         """An answer is in progress and there is nothing to speak right now."""
         if self.speaking or not self.q.empty() or os.path.exists(OFF_FLAG):
+            return False
+        if os.path.exists(SOUND_OFF_FLAG):  # turned off (command or shortcut): stop now
             return False
         try:  # sound preview playing (claude-voice sounds); valid for at most 10 min
             if time.time() - os.path.getmtime(PREVIEW_FLAG) < 600:

@@ -35,6 +35,8 @@ Subcommands also work in Portuguese and Spanish (`ligar`/`activar`, `parar`/`det
 - `voices [names]` (compare voices of the language; `claude-voices -l` lists) / `log [N]` / `quit`
 - `sound` (show) / `sound on|off` / `sound NAMES [vol=X]` (set the list) / `sound add NAME` / `sound remove NAME` /
   `sound vol X` / `sound default` / `sounds [names]` (preview; `sounds -l` lists names and groups)
+- `keys` (show the global shortcuts) / `keys on|off` / `keys voice COMBO` / `keys sound COMBO` (e.g.
+  `keys voice super+f9`; `none` removes one) / `keys default`
 
 ## Files
 
@@ -55,10 +57,19 @@ Subcommands also work in Portuguese and Spanish (`ligar`/`activar`, `parar`/`det
   loaded, speaks a queue (no overlap), starts on the first speech and exits after 10 min without speech.
   Reads the session transcript (`transcript_path`) every 0.3 s and speaks each text block as soon as it is written.
 - Engine: `~/.local/share/claude-voice/` (model, venv, `claude_voice_say.py`, `claude_voice_i18n.py` + `locales/<lang>.json` = languages and messages).
+- Global shortcuts: `~/.local/share/claude-voice/claude_voice_keys.py`. On Cinnamon they are registered as custom
+  shortcuts of the desktop (Keyboard settings, "Claude Voice: ..."), which run that file with `--toggle`. On other
+  X11 desktops a small process of that file grabs the keys on the X server; started by the hook on the first
+  message of a session and by `claude-voice keys`, it lives until the desktop session ends. Keys in `~/.claude/claude-voice-keys` (`voice=super+shift+v sound=super+shift+m`); off when
+  `~/.claude/claude-voice-keys-off` exists.
 - Log: `~/.claude/hooks/claude-voice.log`
 
 ## Behaviour
 
+- Super+Shift+V turns the Voice on/off and Super+Shift+M the processing sound on/off, in any window, with the Voice on
+  or off; the new state is said out loud ("Voice off.", "Music on."). X11 only. Outside Cinnamon, a combination
+  already taken by another program is not grabbed (the log says so) and Super may not fire under GNOME: pick
+  another with `claude-voice keys voice COMBO`.
 - Esc (passive xinput watcher, while speaking or playing the processing sound): a quick tap skips the current
   audio; holding 1 s clears the queue and silences the processing sound until the end of the answer.
 - Processing sound: while Claude works with nothing to say (after 0.8 s), the active sounds play softly, switching

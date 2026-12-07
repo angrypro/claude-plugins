@@ -57,6 +57,10 @@
     "sounds": [
       "sonidos"
     ],
+    "keys": [
+      "teclas",
+      "atajos"
+    ],
     "log": [
       "registro"
     ],
@@ -115,6 +119,17 @@
     "sound_unknown": "Sonido desconocido: {x} ({cmd} sonidos -l)",
     "sound_usage": "Uso: {cmd} sonido {sub} NOMBRE",
     "sound_empty": "La lista quedaría vacía; para desactivar use: {cmd} sonido off",
+    "keys_state": "Atajos: {state}",
+    "keys_on": "activados",
+    "keys_off": "DESACTIVADOS",
+    "keys_voice": "  Voz activar/desactivar: {combo}",
+    "keys_sound": "  Sonido de procesando activar/desactivar: {combo}",
+    "keys_none": "ninguno",
+    "keys_bad": "No es un atajo: {x} (ej.: super+shift+v; necesita Ctrl, Alt o Super)",
+    "keys_usage": "Uso: {cmd} teclas [on | off | default | voz COMBINACIÓN | sonido COMBINACIÓN]",
+    "keys_down": "Los atajos no están activos: sin sesión gráfica (X11), o la tecla ya es de otro programa. Mira: {cmd} log",
+    "key_sound_on": "Música activada.",
+    "key_sound_off": "Música desactivada.",
     "groups": "grupos",
     "option": "Opción {i}: {name}.",
     "voice_n": "Voz {i}, {name}. ",
@@ -142,6 +157,10 @@
     "  sonido vol X         cambia el volumen (predeterminado 0.035)",
     "  sonido predeterminado  vuelve al predeterminado (todas las melodías, volumen 0.035)",
     "  sonidos [NOMBRES]    reproduce los sonidos para comparar (sonidos -l lista nombres y grupos)",
+    "  teclas               muestra los atajos globales (por defecto: Super+Shift+V voz, Super+Shift+M sonido de procesando)",
+    "  teclas on | off      activa / desactiva los atajos",
+    "  teclas voz COMBO     cambia un atajo, ej.: {cmd} teclas voz super+f9   (teclas sonido COMBO; \"none\" lo quita)",
+    "  teclas default       vuelve a los atajos por defecto",
     "  log [N]              últimas N líneas del registro (predeterminado 20)",
     "  salir                detiene el proceso en segundo plano (vuelve solo en la próxima voz)",
     "",

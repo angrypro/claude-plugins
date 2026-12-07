@@ -4,7 +4,7 @@ description: 'Install, update, repair or uninstall Claude Voice (answers read al
 license: MIT
 metadata:
   author: André Felipe Silveira Avelar
-  version: "1.6"
+  version: "1.7"
   repository: "https://github.com/angrypro/claude-plugins"
   issues: "https://github.com/angrypro/claude-plugins/issues"
 ---
@@ -46,17 +46,28 @@ English. Then add the language's phrases to the table in
 `files/claude-md-section.md` and run the installer. Kokoro v1.0 also has voices for
 French, Italian, Hindi, Japanese and Mandarin.
 
+## Keys
+
+While audio plays, Esc skips it (hold 1 s to silence everything) and Ctrl+D silences
+the rest of the answer. In any window, Super+Shift+V turns the Voice on/off and
+Super+Shift+M the processing sound, saying the new state out loud; `claude-voice keys`
+shows, changes or disables these two. On Cinnamon the installer registers them as
+custom shortcuts of the desktop (and `--uninstall` takes them out); on other X11
+desktops `files/claude_voice_keys.py` grabs the keys itself. They do not work on
+pure Wayland or without a display.
+
 ## What the installer does
 
 | Piece | Destination |
 |---|---|
 | `claude-voice` (+ links `claude-voz`, `claude-audio`), `claude-voices` | `~/.local/bin/` |
 | `claude-voice-hook.py` (Claude Code hook) | `~/.claude/hooks/` |
-| `claude_voice_daemon.py`, `claude_voice_say.py`, `claude_voice_sounds.py`, `claude_voice_i18n.py`, `locales/*.json`, `REFERENCE.md` | `~/.local/share/claude-voice/` |
+| `claude_voice_daemon.py`, `claude_voice_say.py`, `claude_voice_sounds.py`, `claude_voice_keys.py`, `claude_voice_i18n.py`, `locales/*.json`, `REFERENCE.md` | `~/.local/share/claude-voice/` |
 | venv with `kokoro-onnx` (pinned version) | `~/.local/share/claude-voice/venv` |
 | model `kokoro-v1.0.onnx` + `voices-v1.0.bin` (~340 MB, hash-checked) | `~/.local/share/claude-voice/` |
 | hooks `UserPromptSubmit`, `PreToolUse`, `PostToolUse`, `Stop`, `Notification` | `~/.claude/settings.json` |
 | user language (only with `--lang`) | `~/.claude/claude-voice-lang` |
+| on Cinnamon: two custom keyboard shortcuts ("Claude Voice: ...") | desktop settings (dconf) |
 | short "Claude Voice" section between markers (points to `REFERENCE.md`) | `~/.claude/CLAUDE.md` |
 
 **Upgrading from the old name.** Before version 1.0 the Voice was installed as
@@ -76,7 +87,7 @@ without backup, because the version that counts is the one in Git (`files/`).
 `settings.json` and `CLAUDE.md` hold other content, so they get a
 `NAME.bak-YYYY-MM-DD_HHMMSS` backup before changing, and the rest of them is kept.
 If a program changed, the background process is stopped so it comes back with the
-new code on the next speech. Personal settings (voice, language, sound list) are
+new code on the next speech, and the shortcut watcher is restarted. Personal settings (voice, language, sound list) are
 never overwritten.
 
 ## Steps
@@ -95,6 +106,7 @@ in a project, or the plugin's `skills/voice-chat-tts/` when installed as a plugi
    install. On Ubuntu/Debian:
    - `paplay`/`pactl`: `sudo apt install pulseaudio-utils`
    - `xinput` (optional, for Esc / Ctrl+D): `sudo apt install xinput`
+   - `libX11` (optional, for the global shortcuts; present on any X11 desktop)
    - `python3` 3.8 or newer (runs the hook and the commands)
    - `uv` (preferred) or `sudo apt install python3-venv`. The Kokoro venv needs
      Python 3.10-3.13 (kokoro-onnx); the installer looks for `python3`, then
