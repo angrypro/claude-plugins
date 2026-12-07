@@ -1,16 +1,18 @@
-"""Global shortcuts of Claude Voice: turn the Voice and the processing sound on and off.
+"""Global shortcuts of Claude Voice: Voice on/off, processing sound on/off, repeat.
 
-Two key combinations that work in any window, and the window under the keyboard
+Three key combinations that work in any window, and the window under the keyboard
 never sees them:
 
   Super+Shift+V   Voice on / off             (default)
   Super+Shift+M   processing sound on / off  (default)
+  Super+Shift+R   play the last audio again  (default)
 
 Super is used because terminals and editors keep Ctrl+Alt+letter for themselves.
 In a combination, "<" and ">" mean the comma and period keys, with or without Shift.
 
-Each press toggles through the claude-voice command and says the new state out
-loud, since there is nothing to look at.
+The first two toggle through the claude-voice command and say the new state out
+loud, since there is nothing to look at. The third stops whatever is playing
+or queued and plays the last answer audio again, alone (also with the Voice off).
 
 Who listens for the keys depends on the desktop:
   Cinnamon   its own custom shortcuts (gsettings), which run this file with
@@ -33,7 +35,7 @@ without one (console, pure Wayland) it exits. Standard library only (ctypes +
 libX11), system python3.
 
 Usage: claude_voice_keys.py                 run the watcher (exits if one is running)
-       claude_voice_keys.py --toggle NAME   toggle "voice" or "sound" now
+       claude_voice_keys.py --toggle NAME   run "voice", "sound" or "repeat" now
        claude_voice_keys.py --apply         put the settings into effect
        claude_voice_keys.py --remove        take the shortcuts out (uninstall)
        claude_voice_keys.py --check         print the settings and the state
@@ -61,8 +63,8 @@ CLI = f"{HOME}/.local/bin/claude-voice"
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import claude_voice_i18n as i18n  # noqa: E402
 
-ACTIONS = ("voice", "sound")
-DEFAULTS = {"voice": "super+shift+v", "sound": "super+shift+m"}
+ACTIONS = ("voice", "sound", "repeat")
+DEFAULTS = {"voice": "super+shift+v", "sound": "super+shift+m", "repeat": "super+shift+r"}
 # How a key may be typed -> its X name. "<" and ">" are Shift+comma / Shift+period
 # on US and Brazilian keyboards: those two are grabbed with and without Shift.
 KEY_ALIASES = {",": "comma", "<": "comma", ".": "period", ">": "period"}
@@ -205,9 +207,10 @@ def start_watcher():
 CINNAMON_LIST = ("org.cinnamon.desktop.keybindings", "custom-list")
 CINNAMON_SCHEMA = "org.cinnamon.desktop.keybindings.custom-keybinding"
 CINNAMON_PATH = "/org/cinnamon/desktop/keybindings/custom-keybindings/{id}/"
-CINNAMON_IDS = {"voice": "custom8701", "sound": "custom8702"}
+CINNAMON_IDS = {"voice": "custom8701", "sound": "custom8702", "repeat": "custom8703"}
 CINNAMON_NAMES = {"voice": "Claude Voice: voice on/off",
-                  "sound": "Claude Voice: processing sound on/off"}
+                  "sound": "Claude Voice: processing sound on/off",
+                  "repeat": "Claude Voice: repeat the last audio"}
 CINNAMON_MODS = ((CONTROL, "<Control>"), (MOD1, "<Alt>"), (SHIFT, "<Shift>"), (MOD4, "<Super>"))
 
 
@@ -316,6 +319,13 @@ def cli(*args):
 
 
 def toggle(action):
+    if action == "repeat":
+        r = subprocess.run(["python3", HOOK, "--repeat"], stdin=subprocess.DEVNULL,
+                           capture_output=True, text=True)
+        if r.stdout.strip() == "none":
+            say(i18n.t("repeat_none"))
+        log("shortcut: repeat" + (" (nothing to repeat)" if r.stdout.strip() == "none" else ""))
+        return
     if action == "voice":
         turn_on = os.path.exists(VOICE_OFF)
         cli("on" if turn_on else "off")   # "off" also silences what is playing

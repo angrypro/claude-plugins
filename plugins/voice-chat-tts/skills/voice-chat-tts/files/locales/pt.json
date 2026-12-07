@@ -33,6 +33,10 @@
       "pular",
       "pula"
     ],
+    "repeat": [
+      "repetir",
+      "repete"
+    ],
     "say": [
       "dizer",
       "diz"
@@ -123,10 +127,12 @@
     "keys_off": "DESLIGADOS",
     "keys_voice": "  Voz liga/desliga: {combo}",
     "keys_sound": "  Som de processando liga/desliga: {combo}",
+    "keys_repeat": "  Repetir o último áudio: {combo}",
     "keys_none": "nenhum",
     "keys_bad": "Não é um atalho: {x} (ex.: super+shift+v; precisa de Ctrl, Alt ou Super)",
-    "keys_usage": "Uso: {cmd} teclas [on | off | padrao | voz COMBINAÇÃO | som COMBINAÇÃO]",
+    "keys_usage": "Uso: {cmd} teclas [on | off | padrao | voz COMBINAÇÃO | som COMBINAÇÃO | repetir COMBINAÇÃO]",
     "keys_down": "Os atalhos não estão ativos: sem sessão gráfica (X11), ou a tecla já é de outro programa. Veja: {cmd} log",
+    "repeat_none": "Nada para repetir ainda.",
     "key_sound_on": "Música ligada.",
     "key_sound_off": "Música desligada.",
     "groups": "grupos",
@@ -142,6 +148,7 @@
     "  status               estado, voz, idioma, som de processando e processo de fundo",
     "  parar                cala e limpa a fila         (igual a segurar Esc 1 s ou Ctrl+D)",
     "  pular                pula só o áudio atual       (igual a um toque no Esc)",
+    "  repetir              toca de novo o último áudio (igual a Super+Shift+R)",
     "  dizer \"texto\"        fala um texto qualquer",
     "  voz                  mostra a voz;  voz \"CONFIG\" troca, ex.:",
     "                       {cmd} voz \"pm_alex:0.8+pf_dora:0.2 cut=12 speed=1.3\"",
@@ -156,7 +163,7 @@
     "  som vol X            muda o volume (padrão 0.035)",
     "  som padrao           volta ao padrão (todas as musiquinhas, volume 0.035)",
     "  sons [NOMES]         toca os sons para comparar (sons -l lista nomes e grupos)",
-    "  teclas               mostra os atalhos globais (padrão: Super+Shift+V voz, Super+Shift+M som de processando)",
+    "  teclas               mostra os atalhos globais (padrão: Super+Shift+V voz, Super+Shift+M som de processando, Super+Shift+R repetir)",
     "  teclas on | off      liga / desliga os atalhos",
     "  teclas voz COMBO     troca um atalho, ex.: {cmd} teclas voz super+f9   (teclas som COMBO; \"none\" tira)",
     "  teclas padrao        volta aos atalhos padrão",

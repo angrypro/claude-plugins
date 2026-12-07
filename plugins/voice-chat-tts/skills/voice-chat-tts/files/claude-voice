@@ -118,6 +118,9 @@ def main():
         hook("--stop")
     elif cmd == "skip":
         hook("--skip")
+    elif cmd == "repeat":
+        if hook("--repeat") == "none":
+            sys.exit(i18n.t("repeat_none"))
     elif cmd == "say":
         hook("--say", " ".join(rest))
     elif cmd == "voice":

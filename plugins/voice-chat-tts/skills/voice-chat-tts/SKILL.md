@@ -4,7 +4,7 @@ description: 'Install, update, repair or uninstall Claude Voice (answers read al
 license: MIT
 metadata:
   author: André Felipe Silveira Avelar
-  version: "1.7"
+  version: "1.8"
   repository: "https://github.com/angrypro/claude-plugins"
   issues: "https://github.com/angrypro/claude-plugins/issues"
 ---
@@ -50,8 +50,9 @@ French, Italian, Hindi, Japanese and Mandarin.
 
 While audio plays, Esc skips it (hold 1 s to silence everything) and Ctrl+D silences
 the rest of the answer. In any window, Super+Shift+V turns the Voice on/off and
-Super+Shift+M the processing sound, saying the new state out loud; `claude-voice keys`
-shows, changes or disables these two. On Cinnamon the installer registers them as
+Super+Shift+M the processing sound, saying the new state out loud, and Super+Shift+R
+plays the last audio again; `claude-voice keys`
+shows, changes or disables them. On Cinnamon the installer registers them as
 custom shortcuts of the desktop (and `--uninstall` takes them out); on other X11
 desktops `files/claude_voice_keys.py` grabs the keys itself. They do not work on
 pure Wayland or without a display.
@@ -67,7 +68,7 @@ pure Wayland or without a display.
 | model `kokoro-v1.0.onnx` + `voices-v1.0.bin` (~340 MB, hash-checked) | `~/.local/share/claude-voice/` |
 | hooks `UserPromptSubmit`, `PreToolUse`, `PostToolUse`, `Stop`, `Notification` | `~/.claude/settings.json` |
 | user language (only with `--lang`) | `~/.claude/claude-voice-lang` |
-| on Cinnamon: two custom keyboard shortcuts ("Claude Voice: ...") | desktop settings (dconf) |
+| on Cinnamon: three custom keyboard shortcuts ("Claude Voice: ...") | desktop settings (dconf) |
 | short "Claude Voice" section between markers (points to `REFERENCE.md`) | `~/.claude/CLAUDE.md` |
 
 **Upgrading from the old name.** Before version 1.0 the Voice was installed as

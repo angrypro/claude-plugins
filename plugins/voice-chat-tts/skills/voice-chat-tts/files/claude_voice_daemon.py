@@ -5,6 +5,7 @@ Listens on a Unix socket (~/.cache/claude-voice.sock), one JSON message per conn
   {"cmd": "stop"}                                                -> clears the queue and goes silent
   {"cmd": "stop", "session": "..."}                              -> new message: silences only that session
   {"cmd": "skip"}                                                -> skips only the current audio
+  {"cmd": "repeat", "text": "...", "session": "..."}             -> clears the queue and speaks only this
   {"cmd": "status"}                                              -> replies with the state
   {"cmd": "quit"}                                                -> shuts the process down
   {"cmd": "turn", "session", "turn", "transcript"}  -> follows the transcript of this answer
@@ -50,6 +51,7 @@ import claude_voice_i18n as i18n  # noqa: E402
 HOME = os.path.expanduser("~")
 HERE = os.path.dirname(os.path.abspath(__file__))
 SOCK = f"{HOME}/.cache/claude-voice.sock"
+LAST = f"{HOME}/.cache/claude-voice-last.json"  # last answer audio played (for "repeat")
 LOCK = f"{HOME}/.cache/claude-voice.lock"
 LOG = f"{HOME}/.claude/hooks/claude-voice.log"
 IDLE_SECONDS = int(os.environ.get("CLAUDE_VOICE_IDLE", 10 * 60))  # 10 min
@@ -81,6 +83,22 @@ def log(msg):
     try:
         with open(LOG, "a") as f:
             f.write(f"{time.strftime('%Y-%m-%d %H:%M:%S')} [daemon] {msg}\n")
+    except OSError:
+        pass
+
+
+def remember(text, session):
+    """Keep the audio about to play, so "claude-voice repeat" can play it again.
+
+    In a file, not in memory: this process exits when idle, and the user may ask
+    for the repeat long after hearing it.
+    """
+    try:
+        tmp = f"{LAST}.{os.getpid()}"
+        with open(tmp, "w", encoding="utf-8") as f:
+            json.dump({"text": text, "session": session, "time": time.time()}, f)
+        os.chmod(tmp, 0o600)
+        os.replace(tmp, LAST)
     except OSError:
         pass
 
@@ -434,8 +452,10 @@ class Speaker:
     def start_watcher(self):
         """Keyboard watcher: runs while there is speech or a "processing" sound."""
         with self.wlock:
-            if self.watcher or not os.environ.get("DISPLAY"):
+            if not os.environ.get("DISPLAY"):
                 return
+            if self.watcher and self.watcher.poll() is None:
+                return  # running (one that died by itself is replaced below)
             try:
                 self.watcher = subprocess.Popen(["xinput", "test-xi2", "--root"],
                                                 stdout=subprocess.PIPE,
@@ -483,14 +503,26 @@ class Speaker:
                             t.cancel()
                             self.skip_current()
                 kind = None
+            # xinput is gone: killed by stop_watcher, or it died by itself (seen
+            # happening; Esc then did nothing until this process restarted)
+            rc = w.wait()
+            with self.wlock:
+                died = self.watcher is w
+                if died:
+                    self.watcher = None
+            if died:
+                log(f"key watcher ended by itself (exit {rc})")
+                time.sleep(0.5)
+                if self.busy or self.amb is not None:
+                    self.start_watcher()
 
         threading.Thread(target=watch, daemon=True).start()
 
     def stop_watcher(self):
         with self.wlock:
             if self.watcher and not self.busy and self.amb is None:
-                self.watcher.kill()
-                self.watcher = None
+                w, self.watcher = self.watcher, None
+                w.kill()
 
     # ------------------------------------------------------------ "processing" sound
     def ambient_wanted(self):
@@ -850,6 +882,8 @@ class Speaker:
                     self.speak(intro, spec)
                 # held Esc / Ctrl+D / new message in this session during the intro
                 if gen == self.gen and cuts == self.cuts.get(session, 0):
+                    if session is not None:  # an answer, not a "say" (e.g. "Voice on.")
+                        remember(text, session)
                     self.speak(text, spec)
             finally:
                 self.speaking = False
@@ -887,6 +921,11 @@ def handle(conn, sp):
             sp.stop(msg.get("reason", "command"))
         elif cmd == "skip":
             sp.skip_current()
+        elif cmd == "repeat" and msg.get("text"):
+            # only this audio: whatever is playing or queued gives way to it. It keeps
+            # its session, so a new message there silences it like any other audio.
+            sp.stop("repeat")
+            sp.enqueue(msg["text"], "repeat", msg.get("session"))
         elif cmd == "status":
             idle = int(time.time() - sp.last_activity)
             conn.sendall(json.dumps({"pid": os.getpid(), "ready": sp.ready.is_set(),

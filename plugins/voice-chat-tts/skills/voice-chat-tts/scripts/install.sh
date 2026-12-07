@@ -138,7 +138,7 @@ check_prereqs() {
   command -v xinput >/dev/null && ok "xinput" \
     || optional+=("xinput (package xinput): without it Esc / Ctrl+D do not skip or silence audio")
   python3 -c 'import ctypes.util, sys; sys.exit(not ctypes.util.find_library("X11"))' 2>/dev/null && ok "libX11" \
-    || optional+=("libX11 (package libx11-6): without it the global shortcuts (Super+Shift+V / Super+Shift+M) do not work")
+    || optional+=("libX11 (package libx11-6): without it the global shortcuts (Super+Shift+V / M / R) do not work")
   for o in "${optional[@]}"; do echo "   optional, missing: $o"; done
   if [ ${#missing[@]} -gt 0 ]; then
     for m in "${missing[@]}"; do echo "   MISSING: $m"; done

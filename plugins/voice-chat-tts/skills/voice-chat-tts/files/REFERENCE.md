@@ -29,7 +29,7 @@ else. If the command fails, then explain the error.
 Subcommands also work in Portuguese and Spanish (`ligar`/`activar`, `parar`/`detener`, `som`/`sonido`, ...).
 
 - `on` / `off` / `status` / `help`
-- `stop` (silence and clear the queue) / `skip` (current audio only) / `say "text"`
+- `stop` (silence and clear the queue) / `skip` (current audio only) / `repeat` (the last audio again) / `say "text"`
 - `voice` (show) / `voice "SPEC"` (change) / `voice default` / `speed 1.3`
 - `lang` (show) / `lang en|pt|es` (change: speech accent, default voice and messages)
 - `voices [names]` (compare voices of the language; `claude-voices -l` lists) / `log [N]` / `quit`
@@ -66,6 +66,9 @@ Subcommands also work in Portuguese and Spanish (`ligar`/`activar`, `parar`/`det
 
 ## Behaviour
 
+- Super+Shift+R stops what is playing or queued and plays the last answer audio again, alone (the block last
+  played, not the whole answer; Esc and a new message silence it like any other audio; kept in
+  `~/.cache/claude-voice-last.json`, so it works after the background process exits and with the Voice off).
 - Super+Shift+V turns the Voice on/off and Super+Shift+M the processing sound on/off, in any window, with the Voice on
   or off; the new state is said out loud ("Voice off.", "Music on."). X11 only. Outside Cinnamon, a combination
   already taken by another program is not grabbed (the log says so) and Super may not fire under GNOME: pick

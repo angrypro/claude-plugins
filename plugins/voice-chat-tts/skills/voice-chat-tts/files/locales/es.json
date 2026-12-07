@@ -35,6 +35,10 @@
       "saltar",
       "salta"
     ],
+    "repeat": [
+      "repetir",
+      "repite"
+    ],
     "say": [
       "decir",
       "di"
@@ -124,10 +128,12 @@
     "keys_off": "DESACTIVADOS",
     "keys_voice": "  Voz activar/desactivar: {combo}",
     "keys_sound": "  Sonido de procesando activar/desactivar: {combo}",
+    "keys_repeat": "  Repetir el último audio: {combo}",
     "keys_none": "ninguno",
     "keys_bad": "No es un atajo: {x} (ej.: super+shift+v; necesita Ctrl, Alt o Super)",
-    "keys_usage": "Uso: {cmd} teclas [on | off | default | voz COMBINACIÓN | sonido COMBINACIÓN]",
+    "keys_usage": "Uso: {cmd} teclas [on | off | default | voz COMBINACIÓN | sonido COMBINACIÓN | repetir COMBINACIÓN]",
     "keys_down": "Los atajos no están activos: sin sesión gráfica (X11), o la tecla ya es de otro programa. Mira: {cmd} log",
+    "repeat_none": "Nada que repetir todavía.",
     "key_sound_on": "Música activada.",
     "key_sound_off": "Música desactivada.",
     "groups": "grupos",
@@ -143,6 +149,7 @@
     "  status               estado, voz, idioma, sonido de procesando y proceso en segundo plano",
     "  detener              calla y vacía la cola        (igual que mantener Esc 1 s o Ctrl+D)",
     "  saltar               salta solo el audio actual   (igual que un toque de Esc)",
+    "  repetir              reproduce otra vez el último audio (igual que Super+Shift+R)",
     "  decir \"texto\"        dice un texto cualquiera",
     "  voz                  muestra la voz;  voz \"CONFIG\" la cambia, ej.:",
     "                       {cmd} voz \"ef_dora:0.7+em_alex:0.3 cut=6 speed=1.2\"",
@@ -157,7 +164,7 @@
     "  sonido vol X         cambia el volumen (predeterminado 0.035)",
     "  sonido predeterminado  vuelve al predeterminado (todas las melodías, volumen 0.035)",
     "  sonidos [NOMBRES]    reproduce los sonidos para comparar (sonidos -l lista nombres y grupos)",
-    "  teclas               muestra los atajos globales (por defecto: Super+Shift+V voz, Super+Shift+M sonido de procesando)",
+    "  teclas               muestra los atajos globales (por defecto: Super+Shift+V voz, Super+Shift+M sonido de procesando, Super+Shift+R repetir)",
     "  teclas on | off      activa / desactiva los atajos",
     "  teclas voz COMBO     cambia un atajo, ej.: {cmd} teclas voz super+f9   (teclas sonido COMBO; \"none\" lo quita)",
     "  teclas default       vuelve a los atajos por defecto",

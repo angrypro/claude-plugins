@@ -15,12 +15,14 @@ Modes:
   --stop            clear the queue and go silent; with UserPromptSubmit hook data,
                     also start following the new answer.
   --skip            skip only the current audio (same as a quick Esc).
+  --repeat          stop everything and play the last answer audio again; prints "none" if there is none.
   --say "text"      speak any text (tests).
   --status          show the state of the background process.
   --quit            shut down the background process.
 
 While speaking: a quick Esc skips the current audio; holding Esc for 1 s or Ctrl+D cancels the whole queue.
-Anywhere: Super+Shift+V turns the Voice on/off and Super+Shift+M the processing sound (claude_voice_keys.py,
+Anywhere: Super+Shift+V turns the Voice on/off, Super+Shift+M the processing sound and Super+Shift+R
+plays the last audio again (claude_voice_keys.py,
 started here on the first message of a session; "claude-voice keys" shows and changes them).
 
 Turn off temporarily:  touch ~/.claude/claude-voice-off
@@ -40,6 +42,7 @@ OFF_FLAG = f"{HOME}/.claude/claude-voice-off"
 LOG = f"{HOME}/.claude/hooks/claude-voice.log"
 KOKORO_DIR = f"{HOME}/.local/share/claude-voice"
 SOCK = f"{HOME}/.cache/claude-voice.sock"
+LAST = f"{HOME}/.cache/claude-voice-last.json"  # written by the background process
 
 
 def log(msg):
@@ -192,6 +195,19 @@ def main():
         return
     if args[:1] == ["--skip"]:
         send({"cmd": "skip"}, start=False)
+        return
+    if args[:1] == ["--repeat"]:
+        # the last answer audio played, again, alone: what is playing or queued stops
+        try:
+            with open(LAST, encoding="utf-8") as f:
+                last = json.load(f)
+            text = last.get("text") or ""
+        except (OSError, ValueError, AttributeError):
+            last, text = {}, ""
+        if text.strip():
+            send({"cmd": "repeat", "text": text, "session": last.get("session")})
+        else:
+            print("none")
         return
     if args[:1] == ["--status"]:
         print(send({"cmd": "status"}, wait_reply=True, start=False)

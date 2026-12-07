@@ -32,6 +32,10 @@
     "skip": [
       "skip"
     ],
+    "repeat": [
+      "repeat",
+      "again"
+    ],
     "say": [
       "say"
     ],
@@ -121,10 +125,12 @@
     "keys_off": "OFF",
     "keys_voice": "  Voice on/off: {combo}",
     "keys_sound": "  Processing sound on/off: {combo}",
+    "keys_repeat": "  Repeat the last audio: {combo}",
     "keys_none": "none",
     "keys_bad": "Not a shortcut: {x} (e.g. super+shift+v; it needs Ctrl, Alt or Super)",
-    "keys_usage": "Usage: {cmd} keys [on | off | default | voice COMBO | sound COMBO]",
+    "keys_usage": "Usage: {cmd} keys [on | off | default | voice COMBO | sound COMBO | repeat COMBO]",
     "keys_down": "The shortcuts are not active: no graphical session (X11), or the key is taken by another program. See: {cmd} log",
+    "repeat_none": "Nothing to repeat yet.",
     "key_sound_on": "Music on.",
     "key_sound_off": "Music off.",
     "groups": "groups",
@@ -140,6 +146,7 @@
     "  status               state, voice, language, processing sound and background process",
     "  stop                 silence and clear the queue   (same as holding Esc 1 s, or Ctrl+D)",
     "  skip                 skip the current audio only   (same as a quick Esc)",
+    "  repeat               play the last audio again     (same as Super+Shift+R)",
     "  say \"text\"           speak any text",
     "  voice                show the voice;  voice \"SPEC\" to change it, e.g.",
     "                       {cmd} voice \"af_heart:0.7+af_bella:0.3 cut=6 speed=1.2\"",
@@ -154,7 +161,7 @@
     "  sound vol X          change the volume (default 0.035)",
     "  sound default        back to the default (all tunes, volume 0.035)",
     "  sounds [NAMES]       play sounds to compare (sounds -l lists names and groups)",
-    "  keys                 show the global shortcuts (default: Super+Shift+V Voice, Super+Shift+M processing sound)",
+    "  keys                 show the global shortcuts (default: Super+Shift+V Voice, Super+Shift+M processing sound, Super+Shift+R repeat)",
     "  keys on | off        turn the shortcuts on / off",
     "  keys voice COMBO     change a shortcut, e.g. {cmd} keys voice super+f9   (keys sound COMBO; \"none\" removes)",
     "  keys default         back to the default shortcuts",
